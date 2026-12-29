@@ -4,7 +4,10 @@ import {scene} from './scene.js'
 import {renderer} from './render.js'
 
 const canvas=document.querySelector('canvas'), button=document.querySelector('button'), clock=document.querySelector('output')
-const town=sampleTown(), batches=scene(town), draw=renderer(canvas)
+import {en} from './en.js'
+document.querySelector('header').innerHTML=en.trialCopy
+button.textContent=en.trialButton
+const town=sampleTown(), batches=scene(town,true), draw=renderer(canvas)
 let f=start(town,0,true),last,playing=false,drag=null
 const held=new Set()
 window.onkeydown=e=>held.add(e.key)
@@ -33,3 +36,4 @@ function loop(t){
 }
 window.onresize=()=>{if(!playing)draw(batches,f)}
 window.onresize()
+

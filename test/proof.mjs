@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import {sampleTown} from '../src/example.js'
-import {advance,start,bearing,wrap,dist} from '../src/flight.js'
+import {bearing,wrap,dist} from '../src/flight.js'
+import {night,step,call,light} from '../src/echo.js'
 import {scene,submit} from '../src/scene.js'
 import {renderer} from '../src/render.js'
 import {inside} from '../src/map/shape.js'
@@ -9,14 +10,19 @@ import {inside} from '../src/map/shape.js'
 // The test pilot has access to the same relative heading as the player's compass.
 // It can only turn, vary speed and climb via normal inputs.
 const kinds=['old town','high-rises','suburb','village','coast']
-let peakCalls=0,peakTriangles=0,frames=0,rasterized=0
+let peakCalls=0,peakTriangles=0,frames=0,rasterized=0,paintedCalls=0
 globalThis.devicePixelRatio=1
 const draw=renderer({
   clientWidth:180,clientHeight:120,
   getContext:()=>({
+    save(){},restore(){},beginPath(){},closePath(){},quadraticCurveTo(){},bezierCurveTo(){},ellipse(){},
+    lineTo(){},moveTo(){},rotate(){},translate(){},scale(){},
+    createLinearGradient(){return {addColorStop(){}}},
+    fill(){paintedCalls++},stroke(){paintedCalls++},
     createImageData:(w,h)=>({width:w,height:h,data:new Uint8ClampedArray(w*h*4)}),
     putImageData(image){
-      assert(image.data.some(x=>x>0),'empty software render')
+      paintedCalls++
+      assert(image.data.some((x,j)=>j%4===0 && x>12),'empty software render')
       rasterized++
     }
   })
@@ -28,7 +34,7 @@ for(let i=0;i<10;i++){
   assert(town.houseAt(0,0)===town.home)
   if(kind===1)assert(town.buildings.some(b=>b.top>=205))
   if(kind===4)assert(town.waterAt(210,0)||town.waterAt(60,205))
-  const f=start(town,i*.81), batches=scene(town)
+  const f=night(town,i*.81), batches=scene(town)
   assert(dist(f,f.target)>350)
   const dt=1/30
   let n=0,maxAltitude=0,overflown=new Set()
@@ -37,7 +43,8 @@ for(let i=0;i<10;i++){
     const error=wrap(bearing(f,f.target)-f.yaw)
     // Begin with a short detour so steering back is necessary.
     const turn=n<28 ? .6 : Math.max(-1,Math.min(1,error*3))
-    advance(town,f,{turn,calm:!!variant},dt)
+    if(n%125===0)assert(call(f))
+    step(town,f,{turn,calm:!!variant},dt)
     const displacement=Math.hypot(f.x-x,f.z-z)
     assert(displacement>=9.99*dt && displacement<=13.01*dt,'stopped or teleported')
     assert(Number.isFinite(f.y))
@@ -53,12 +60,16 @@ for(let i=0;i<10;i++){
       triangles+=vertices.length/10
       calls++
     })
-    assert(calls>1 && calls<=200 && triangles>0 && triangles<=400000)
-    peakCalls=Math.max(peakCalls,calls)
+    // Reserve 16 visible moths, 3 ripples and 8 bat fills/strokes even on dark frames.
+    assert(calls>1 && calls+27<=200 && triangles>0 && triangles<=400000)
+    peakCalls=Math.max(peakCalls,calls+27)
     peakTriangles=Math.max(peakTriangles,triangles)
-    if(n%150===0){
+    if(n%125===25){
+      paintedCalls=0
       const painted=draw(batches,f)
-      assert.deepEqual(painted,{calls,triangles})
+      assert.equal(painted.triangles,triangles)
+      assert.equal(painted.calls,calls-1+paintedCalls)
+      assert(painted.calls<=calls+27)
     }
     n++
     frames++
@@ -68,4 +79,10 @@ for(let i=0;i<10;i++){
   assert.equal(town.houseAt(f.x,f.z),town.home)
   console.log(kinds[kind],variant+1,town.buildings.length,'buildings, over',overflown.size,'roofs, max altitude',Math.round(maxAltitude),'m. Home in',f.elapsed.toFixed(1),'s')
 }
+const echo={calls:[{x:0,y:10,z:0,t:0}],elapsed:.5}
+assert.equal(light(echo,62,10,0),0)
+echo.elapsed=1.05
+assert(light(echo,62,10,0)>0)
+echo.elapsed=3.1
+assert.equal(light(echo,62,10,0),0)
 console.log({towns:10,frames,rasterized,peakCalls,peakTriangles})

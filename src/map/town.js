@@ -1,5 +1,5 @@
 // Adapted from Down My Street on main. x east and z south, in metres around the selected place.
-import { areaOf, boundsOf, boxOf, centreOf, cutLine, cutRing, dice, distanceTo, Grid, hash, inside, nearestOn, tidy } from "./shape.js";
+import { areaOf, boundsOf, boxOf, centreOf, cutLine, cutRing, distanceTo, Grid, hash, inside, nearestOn, tidy } from "./shape.js";
 import { loadTile, metresAt, tilesAround, toWorld, ZOOM } from "./tiles.js";
 
 export const REACH = 600;
@@ -285,16 +285,17 @@ export function buildTown(tiles, { lat, lon, number }) {
   return { buildings, home, roads, named, greens, waters, grid, houseAt, pavedAt, greenAt, waterAt, streetOf, town: places.sort((a, b) => Math.hypot(a.x, a.z) - Math.hypot(b.x, b.z))[0]?.name ?? "" };
 }
 
-export async function loadTown(place, onStep) {
+export async function loadTown(place, onStep, cachedOnly) {
   const list = tilesAround(place.lat, place.lon, REACH);
   let done = 0;
   onStep?.(0, list.length);
   const tiles = await Promise.all(
     list.map(async (tile) => {
-      const layers = await loadTile(tile, LAYERS);
+      const layers = await loadTile(tile, LAYERS, cachedOnly);
       onStep?.(++done, list.length);
       return { tile, layers };
     }),
   );
   return buildTown(tiles, place);
 }
+

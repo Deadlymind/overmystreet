@@ -175,12 +175,28 @@ async function address() {
   return template;
 }
 
-export async function loadTile({ x, y, z }, wanted) {
-  const url = (await address()).replace("{z}", z).replace("{x}", x).replace("{y}", y);
-  const answer = await fetch(url, { signal: AbortSignal.timeout(25000) });
-  // Open sea has no tile at all.
-  if (answer.status === 204 || answer.status === 404) return {};
-  if (!answer.ok) throw new Error(`The map service answered with ${answer.status}.`);
-  const bytes = new Uint8Array(await answer.arrayBuffer());
-  return bytes.length ? readTile(bytes, wanted) : {};
+export async function loadTile({ x, y, z }, wanted, cachedOnly=false) {
+  // Keep the last map usable on reload without a fresh network request.
+  let cache
+  const key='/tiles/'+z+'/'+x+'/'+y
+  try{
+    cache=await caches.open('street-map')
+    const saved=await cache.match(key)
+    if(saved&&Date.now()-Number(saved.headers.get('saved'))<7*86400000){
+      const data=new Uint8Array(await saved.arrayBuffer())
+      return data.length ? readTile(data,wanted) : {}
+    }
+  }catch{}
+  if(cachedOnly)throw Error('missing')
+  const url=(await address()).replace('{z}',z).replace('{x}',x).replace('{y}',y)
+  const answer=await fetch(url,{signal:AbortSignal.timeout(25000)})
+  if(!answer.ok && answer.status!==404)throw Error('map')
+  const data=answer.status===404?new Uint8Array():new Uint8Array(await answer.arrayBuffer())
+  const layers=data.length?readTile(data,wanted):{}
+  try{
+    await cache.put(key,new Response(data,{headers:{saved:String(Date.now())}}))
+    const entries=await cache.keys()
+    if(entries.length>80)await Promise.all(entries.slice(0,-80).map(each=>cache.delete(each)))
+  }catch{}
+  return layers
 }

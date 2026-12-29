@@ -1,4 +1,5 @@
 import {submit} from './scene.js'
+import {illuminate,wildlife,bat,wave} from './night.js'
 
 // Software z-buffer also works in browsers without WebGL. Project triangle vertices into
 // a single frame buffer. Interpolating inverse depth keeps intersecting surfaces correct.
@@ -7,7 +8,7 @@ export function renderer(canvas){
   let image,pixels,depth
   const X=[0,0,0],Y=[0,0,0],D=[0,0,0]
   return (batches,f)=>{
-    const ratio=Math.min(devicePixelRatio,1150/Math.max(canvas.clientWidth,canvas.clientHeight))
+    const ratio=Math.min(devicePixelRatio,1130/Math.max(canvas.clientWidth,canvas.clientHeight))
     const w=Math.round(canvas.clientWidth*ratio),h=Math.round(canvas.clientHeight*ratio)
     if(!w||!h)return
     if(!image||image.width!==w||image.height!==h){
@@ -37,7 +38,7 @@ export function renderer(canvas){
         const dx=X[1]-X[0],dy=Y[1]-Y[0],ex=X[2]-X[0],ey=Y[2]-Y[0],det=dx*ey-ex*dy
         if(!det)continue
         const color=v[i+9]
-        const rgba=0xff000000|((color&255)<<16)|(color&65280)|(color>>16)
+        const rgba=f.trial?0xff000000|((color&255)<<16)|(color&65280)|(color>>16):color
         for(let r=top;r<=bottom;r++){
           let u=((left-X[0])*ey-(r-Y[0])*ex)/det,m=((r-Y[0])*dx-(left-X[0])*dy)/det
           let o=r*w+left
@@ -49,8 +50,15 @@ export function renderer(canvas){
         }
       }
     })
+    const camera={x,y,z,c,s,C,S,w,h,focal}
+    if(!f.trial)illuminate(pixels,depth,f,camera)
     ctx.putImageData(image,0,0)
     stats.calls++
+    if(!f.trial){
+      stats.calls+=wave(ctx,f,camera)
+      stats.calls+=wildlife(ctx,f,camera,depth)
+      stats.calls+=bat(ctx,f,camera)
+    }
     return stats
   }
 }

@@ -1,0 +1,77 @@
+import assert from 'node:assert/strict'
+import {readFileSync} from 'node:fs'
+import {chromium,firefox,webkit} from 'playwright'
+
+const tile=readFileSync(new URL('./houses.pbf',import.meta.url)).toString('base64')
+for(const engine of [chromium,firefox,webkit]){
+  const browser=await engine.launch()
+  try{
+    const ctx=await browser.newContext({viewport:{width:390,height:844},hasTouch:true})
+    const page=await ctx.newPage()
+    const errors=[]
+    page.on('pageerror',e=>errors.push(e.message))
+    page.on('console',line=>{if(line.type()==='error')errors.push(line.text())})
+    page.setDefaultTimeout(15000)
+
+    // Synthetic geocoder and vector tile responses. Never send a test request off site.
+    await page.addInitScript(tile=>{
+      const original=window.fetch.bind(window)
+      window.requests=[]
+      window.fetch=(resource,...rest)=>{
+        const u=new URL(resource.url??resource,location.href)
+        if(u.origin===location.origin)return original(resource,...rest)
+        window.requests.push(u.href)
+        if(u.hostname==='nominatim.openstreetmap.org'){
+          return Promise.resolve(Response.json([{lat:-.010986328057677354,lon:.010986328125,display_name:'Harbour Square'}]))
+        }
+        if(u.href==='https://tiles.openfreemap.org/planet'){
+          return Promise.resolve(Response.json({tiles:['https://tiles.openfreemap.org/{z}/{x}/{y}.pbf']}))
+        }
+        if(u.href==='https://tiles.openfreemap.org/14/8192/8192.pbf'){
+          return Promise.resolve(new Response(Uint8Array.from(atob(tile),ch=>ch.charCodeAt(0))))
+        }
+        return Promise.reject(Error('Unexpected external request'))
+      }
+    },tile)
+    await page.goto('http://127.0.0.1:4403/')
+    await page.locator('#launch').waitFor()
+    for(const width of [360,1440,390]){
+      await page.setViewportSize({width,height:844})
+      assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth&&document.querySelector('canvas').width>0))
+    }
+    assert.deepEqual(await page.evaluate(()=>window.requests),[])
+    await page.locator('#calm').tap()
+    await page.locator('#launch').tap()
+    await page.keyboard.down('ArrowLeft')
+    await page.waitForFunction(()=>document.querySelector('#timer').textContent!=='60 s')
+    await page.keyboard.up('ArrowLeft')
+    await page.keyboard.press('Space')
+    await page.keyboard.press('p')
+    await page.getByText('Flight paused',{exact:true}).waitFor()
+    const before=await page.locator('#range').innerText()
+    await page.reload()
+    await page.getByText('Flight paused',{exact:true}).waitFor()
+    assert.equal(await page.locator('#range').innerText(),before)
+    await page.locator('#change').tap()
+    await page.locator('#query').press('Enter')
+    await page.getByText('Enter a place first.').waitFor()
+    await page.locator('#query').fill('Harbour Square')
+    assert.deepEqual(await page.evaluate(()=>window.requests),[])
+    await page.locator('#query').press('Enter')
+    await page.locator('#results button').tap()
+    await page.locator('#town').getByText('Harbour Square').or(page.getByRole('heading',{name:'Harbour Square'})).first().waitFor()
+    assert.equal(await page.evaluate(()=>window.requests.length),3)
+    await page.locator('#launch').tap()
+    await page.locator('#pause').tap()
+    await page.waitForFunction(()=>!!navigator.serviceWorker?.controller)
+    await ctx.setOffline(true)
+    await page.reload()
+    await page.getByText('Flight paused',{exact:true}).waitFor()
+    assert.equal(await page.locator('#town').innerText(),'Harbour Square')
+    assert.deepEqual(await page.evaluate(()=>window.requests),[])
+    await page.locator('#launch').tap()
+    await page.locator('#call').tap()
+    assert.deepEqual(errors,[])
+    console.log(engine.name(),'passed flight, controls, pause, saved tile, offline reload')
+  }finally{await browser.close()}
+}
