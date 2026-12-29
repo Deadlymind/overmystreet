@@ -1,4 +1,4 @@
-const name='street-shell-1'
+const name='street-shell-2'
 const files=['/','/index.html','/404.html','/trial.html','/style.css','/icon.svg','/sky.svg','/moon.svg','/vendor/earcut.js',
   ...['app','audio','echo','en','example','flight','night','render','scene','trial','map/search','map/tiles','map/town','map/shape'].map(path=>'/src/'+path+'.js')]
 self.addEventListener('install',e=>e.waitUntil((async()=>{

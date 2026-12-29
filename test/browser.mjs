@@ -71,6 +71,28 @@ for(const engine of [chromium,firefox,webkit]){
     assert.deepEqual(await page.evaluate(()=>window.requests),[])
     await page.locator('#launch').tap()
     await page.locator('#call').tap()
+    // Set the saved clock just before dawn to exercise the real end-of-flight
+    // transition without a minute of waiting in each browser.
+    await page.keyboard.press('p')
+    await page.addInitScript(()=>{
+      const saved=JSON.parse(sessionStorage.getItem('street:flight'))
+      if(!saved)return
+      saved.flight.elapsed=59.9
+      sessionStorage.setItem('street:flight',JSON.stringify(saved))
+    })
+    await page.reload()
+    await page.getByText('Flight paused',{exact:true}).waitFor()
+    await page.keyboard.press('p')
+    await page.getByText('Morning has come',{exact:true}).waitFor()
+    await page.keyboard.press('Space')
+    assert.equal(await page.evaluate(()=>document.activeElement.id),'outcome')
+    assert.equal(await page.locator('#sky').getAttribute('data-mode'),'dawn')
+    if(engine===chromium){
+      await page.keyboard.press('Tab')
+      assert.equal(await page.evaluate(()=>document.activeElement.id),'launch')
+    }
+    await page.locator('#launch').press('Enter')
+    assert.equal(await page.locator('#sky').getAttribute('data-mode'),'running')
     assert.deepEqual(errors,[])
     console.log(engine.name(),'passed flight, controls, pause, saved tile, offline reload')
   }finally{await browser.close()}

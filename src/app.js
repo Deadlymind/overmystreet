@@ -96,7 +96,9 @@ function loop(now){
   if(flight.status!=='flying'){
     signal(flight.status)
     switchMode(flight.status)
-    $('#launch').focus({preventScroll:true})
+    // A final call can arrive just after landing. Announce the result first,
+    // with Fly again one deliberate Tab away.
+    $('#outcome').focus({preventScroll:true})
     return
   }
   paint()
@@ -147,6 +149,7 @@ $('#calm').onclick=()=>setCalm(!calm)
 media.addEventListener('change',e=>setCalm(e.matches))
 window.addEventListener('keydown',e=>{
   if($('dialog[open]'))return
+  if(e.code==='Space' && e.target===$('#outcome')){e.preventDefault();return}
   if(e.code==='KeyP'&&!e.repeat){if(mode==='paused')launch(); else pause();return}
   if(mode!=='running')return
   if(e.code==='Escape'){pause();return}

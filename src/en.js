@@ -58,7 +58,7 @@ export const en={
         </div>
         <div id="sky-label"></div>
         <div id="preview">
-          <h2 id="outcome"></h2>
+          <h2 id="outcome" tabindex="-1"></h2>
           <p id="goal"></p>
           <button id="launch" class="primary"><svg viewBox="0 0 24 24"><path d="M6 4 20 12 6 20Z"/></svg><span>Take flight</span></button>
           <button id="reset">Start over</button>
