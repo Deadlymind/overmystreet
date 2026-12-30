@@ -86,7 +86,7 @@ export async function regressions(run,reload,tile){
   await run('data.close();change.click();query.value="-0.010986328057677354, 0.010986328125";search.requestSubmit()')
   assert(await wait('!!results.firstChild'))
   await run('results.firstChild.click()')
-  assert(await wait('!places.open'))
+  assert(await wait('!places.open&&!history.state?.dialog'))
   await run('launch.click()')
   await pause(180)
   await run('document.querySelector("#pause").click(); reset.click()')

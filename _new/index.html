@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en" data-look="new">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b0a1b">
+<meta name="description" data-content="description" content="Fly a bat over your town and find your roof before dawn.">
+<link rel="canonical" href="https://overmystreet.deadlymind.com/">
+<link rel="manifest" href="/app.webmanifest">
+<link rel="apple-touch-icon" sizes="180x180" href="/icon-180.png">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://overmystreet.deadlymind.com/">
+<meta property="og:title" data-content="title" content="Over My Street">
+<meta property="og:description" data-content="description" content="Fly a bat over your town and find your roof before dawn.">
+<meta property="og:image" content="https://overmystreet.deadlymind.com/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" data-content="scene" content="Your bat looks out over the town">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" data-content="title" content="Over My Street">
+<meta name="twitter:description" data-content="description" content="Fly a bat over your town and find your roof before dawn.">
+<meta name="twitter:image" content="https://overmystreet.deadlymind.com/share.png">
+<meta name="twitter:image:alt" data-content="scene" content="Your bat looks out over the town">
+<link rel="icon" href="/icon.svg">
+<link rel="stylesheet" href="/style.css">
+<title data-text="title">Over My Street</title>
+<link rel="preload" href="/fonts/big-shoulders.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/new.css">
+<script>try{document.documentElement.dataset.theme=localStorage.getItem('loadout.theme')||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light')}catch{}</script>
+</head>
+<body>
+    <a href="#game" class="skip" data-text="skip">Skip to flight</a>
+    <header>
+      <h1><img alt="" src="/icon.svg" width="46" height="46"><span data-text="title">Over My Street</span></h1>
+      <div class="frame"><a data-switch href="/?look=classic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 3h6v15a3 3 0 0 1-6 0zM10 9l5-5 4 4-9 10M12 15h9v6H7"/><circle cx="7" cy="17.5" r=".6"/></svg><span data-text="classicDesign">Classic design</span></a><span class="language"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></svg><select data-language></select></span><button data-theme-toggle><svg class="night" viewBox="0 0 24 24"><path d="M21 14A9 9 0 0 1 10 3a8 8 0 0 0 11 11Z"/></svg><svg class="day" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1 1m12 12 1 1M5 19l1-1M18 6l1-1"/></svg></button></div>
+    </header>
+    <main id="game">
+      <div id="recovery" role="status" hidden><span></span> <button id="recover" hidden data-text="retry">Reload map</button></div>
+      <p id="storage" role="status"></p>
+      <section id="sky" aria-label="Flight" data-label="stage">
+        <img class="still" src="/new-flight.webp" alt="Your bat looks out over the town" data-alt="scene">
+        <canvas id="world" aria-label="Your bat looks out over the town" data-label="scene"></canvas>
+        <div id="stats">
+          <div><span data-text="until">Until dawn</span><strong id="timer"></strong></div>
+          <div id="compass" role="img"><svg id="needle" viewBox="0 0 32 32"><path d="M16 2 28 29 16 23 4 29Z"/></svg><b id="range"></b></div>
+          <div id="power"><span data-text="energy">Energy</span><div id="bar" role="img"><div></div></div></div>
+        </div>
+        <div id="sky-label"></div>
+        <div id="pilot" hidden>
+          <button id="left" aria-label="Turn left" data-label="left">←</button>
+          <button id="call" class="primary"><svg viewBox="0 0 24 24"><path d="M7 8q-4 4 0 8M4 5q-7 7 0 14M17 8q4 4 0 8m3-11q7 7 0 14"/><circle cx="12" cy="12" r="1.5"/></svg><span data-text="call">Call</span></button>
+          <button id="right" aria-label="Turn right" data-label="right">→</button>
+          <button id="pause" aria-label="Pause" data-label="pause"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button>
+        </div>
+        <div id="message" role="status"></div>
+      </section>
+      <section id="deck">
+        <h2 id="headline" data-text="headline">Fly by ear</h2>
+      <section id="tray">
+        <div id="where">
+          <svg viewBox="0 0 24 24"><path d="M12 22S4 14 4 9a8 8 0 1 1 16 0c0 5-8 13-8 13Z"/><circle cx="12" cy="9" r="2.5"/></svg>
+          <div><h2 id="town" data-text="sample">Alder Row</h2><p id="source" data-text="auto">Program-made example</p><p id="best"></p></div>
+        </div>
+        <button id="change" data-text="change">Change town</button>
+      </section>
+        <div id="chooseLevel">
+        <label for="level" data-text="difficulty">Level</label>
+        <select id="level">
+          <option value="easy" data-text="easy">Easy · 90 s</option>
+          <option value="normal" selected data-text="normal">Normal · 60 s</option>
+          <option value="hard" data-text="hard">Hard · 40 s</option>
+        </select>
+        </div>
+        <div id="preview">
+          <h2 id="outcome" tabindex="-1"></h2>
+          <p id="goal" data-text="go">Follow the arrow to your roof. Call to see in the dark.</p>
+          <button id="launch" disabled class="primary"><svg viewBox="0 0 24 24"><path d="M6 4 20 12 6 20Z"/></svg><span data-text="start">Take flight</span></button>
+          <button id="reset" hidden data-text="reset">Start over</button>
+        </div>
+      <div id="restore" hidden><button id="undo" data-text="undo">Undo</button></div>
+      </section>
+      <div id="actions">
+      <nav>
+        <button id="sound" aria-label="Sound" data-label="sound" title="Sound" data-title="sound" aria-pressed="true">
+          <svg viewBox="0 0 24 24"><path d="M3 9h4l6-5v16l-6-5H3Z"/><path class="on" d="M16 8q4 4 0 8m3-11q7 7 0 14"/><path class="off" d="m16 9 6 6m0-6-6 6"/></svg>
+        </button>
+        <button id="calm" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M3 9q5-5 9 0t9 0M3 15q5-5 9 0t9 0"/></svg><span data-text="calm">Calm flight</span></button>
+        <button id="help" aria-label="How to fly" data-label="help" title="How to fly" data-title="help">?</button>
+      </nav>
+
+        <button id="share" data-text="share">Send my street</button>
+        <button id="photo" data-text="photo">Save picture</button>
+        <button id="file" data-text="file">Flight file</button>
+      </div>
+      <p role="status" id="fileStatus"></p>
+      <p id="tips" data-text="tips">Drag or use the arrows to steer. Space calls. Moths give energy.</p>
+    </main>
+    <footer>
+      <button id="privacy" data-text="privacy">Privacy</button>
+      <a href="https://github.com/Deadlymind/overmystreet" data-text="github">GitHub</a>
+      <a href="https://deadlymind.com/en/loadout" data-text="loadout">Loadout</a>
+      <div id="credits"><a href="https://openfreemap.org/" data-text="creditMap">OpenFreeMap</a> · <a href="https://openmaptiles.org/" data-text="creditTiles">OpenMapTiles</a> · <a href="https://www.openstreetmap.org/copyright" data-text="creditOSM">© OpenStreetMap contributors</a></div>
+    </footer>
+    <dialog id="guide" aria-labelledby="guideHeading">
+      <button data-close aria-label="Close" data-label="close">×</button>
+      <h2 id="guideHeading" data-text="help">How to fly</h2>
+      <p data-text="flyGuide">Choose a level and follow the arrow to your roof before dawn. Fly over the golden building. Your bat lifts over obstacles on its own.</p>
+      <p data-text="controls">Drag or hold the arrow buttons to steer. Tap Call to see for about two seconds. Catch golden moths to regain energy, or wait for it to return.</p>
+      <p data-text="keys">Use ← → to turn, ↑ ↓ to climb or dive, Shift to sprint, Space to call and P to pause. On a keyboard, press Enter on a focused button.</p>
+      <p data-text="comfort">If flying makes you dizzy, pause. Calm flight turns more slowly and keeps the horizon level.</p>
+      <p data-text="pad">On a standard gamepad, steer with the left stick or pad. Press A to call, hold B to sprint and press Menu to pause. Use Resume to fly on.</p>
+      <p data-text="files">Pause to save a picture or a flight file. Your best time is kept for each place and level.</p>
+      <a href="/trial.html?look=new" data-text="trialLink">Try the grey box flight</a>
+    </dialog>
+    <dialog id="places" aria-labelledby="placesHeading">
+      <button data-close aria-label="Close" data-label="close">×</button>
+      <h2 id="placesHeading" data-text="pick">Choose a place</h2>
+      <p data-text="roost">Fly over a mapped town. Your roost is the roof at or nearest the point you choose.</p>
+      <div id="presets"></div>
+      <form id="search">
+        <label for="query" data-text="query">Address, place or coordinates</label>
+        <div><input id="query" type="text" maxlength="180" autocomplete="off" placeholder="Street, town" data-placeholder="queryHint"><button class="primary" type="submit" data-text="search">Search</button></div>
+      </form>
+      <p class="fine" data-text="placePrivacy">Search sends your words to Nominatim. Keep private details out. Coordinates stay here. Choosing a real place requests nearby tiles from OpenFreeMap. Searches and tiles are saved here.</p>
+      <p id="status" role="status"></p>
+      <div id="results"></div>
+      <button id="example" data-text="example">Use the program-made example</button>
+      <div class="credit"><a href="https://openfreemap.org/" data-text="creditMap">OpenFreeMap</a> · <a href="https://openmaptiles.org/" data-text="creditTiles">OpenMapTiles</a> · <a href="https://www.openstreetmap.org/copyright" data-text="creditOSM">© OpenStreetMap contributors</a></div>
+    </dialog>
+    <dialog id="send" aria-labelledby="sendHeading">
+      <button data-close aria-label="Close" data-label="close">×</button>
+      <h2 id="sendHeading" data-text="share">Send my street</h2>
+      <p id="disclose"></p>
+      <label for="link" data-text="streetLink">Street link</label>
+      <input id="link" readonly dir="ltr">
+      <button class="primary" id="copy" data-text="copy">Copy link</button>
+      <p id="copied" role="status"></p>
+    </dialog>
+    <dialog id="receive" aria-labelledby="receiveHeading">
+      <button data-close aria-label="Close" data-label="close">×</button>
+      <h2 id="receiveHeading" data-text="receive">Open this flight?</h2>
+      <p id="sharedTown" dir="auto"></p>
+      <p id="shareWarning" data-text="mapPrivacy">Opening the map requests nearby tiles from OpenFreeMap.</p>
+      <button id="accept" class="primary" data-text="accept">Open flight</button>
+      <p id="opening" role="status"></p>
+    </dialog>
+    <dialog id="backup" aria-labelledby="backupHeading">
+      <button data-close aria-label="Close" data-label="close">×</button>
+      <h2 id="backupHeading" data-text="file">Flight file</h2>
+      <p data-text="filePrivacy">The file contains your flight and exact place. Keep it private. A real town needs its map again on another device.</p>
+      <button id="saveFlight" class="primary" data-text="saveFlight">Save flight</button>
+      <label for="loadFlight" data-text="openFlight">Open a saved flight</label>
+      <input id="loadFlight" type="file" accept=".json,application/json">
+      <p id="backupStatus" role="status"></p>
+    </dialog>
+    <dialog id="data" aria-labelledby="dataHeading">
+      <button data-close aria-label="Close" data-label="close">×</button>
+      <h2 id="dataHeading" data-text="privacy">Privacy</h2>
+      <p data-text="privatePlay">Play the example entirely on this device. No tracking, account or location permission.</p>
+      <p data-text="services">Search sends your words to OpenStreetMap’s Nominatim. Use a nearby public landmark or type coordinates to skip this. Choosing a real place sends map tile numbers to OpenFreeMap. Both services can see your IP address.</p>
+      <p data-text="stored">Searches, best times, preferences and map tiles stay in this browser. A flight stays in this tab. Street links and flight files reveal the exact place.</p>
+      <p data-text="remove">Clearing removes saved places, best times and this flight. Undo lasts in memory until you leave or make another change.</p>
+      <p data-text="cookie">If you change the design with the button at the top, a cookie remembers your choice for a year, in all Loadout apps. It holds nothing else, and changing back deletes it.</p>
+      <button id="clear" data-text="clear">Clear saved places</button>
+      <button id="undoClear" hidden data-text="undo">Undo</button>
+      <p id="cleared" role="status"></p>
+    </dialog>
+    <noscript data-text="noScript">Turn on JavaScript to fly.</noscript>
+    <script type="module" src="/src/app.js"></script>
+</body>
+</html>

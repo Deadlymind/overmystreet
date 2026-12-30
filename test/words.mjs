@@ -6,7 +6,7 @@ import {en} from '../src/en.js'
 export function staticWords(){
   const read=name=>readFileSync(new URL('../'+name,import.meta.url),'utf8')
   let count=0
-  for(const path of ['index.html','404.html','trial.html']){
+  for(const path of ['index.html','404.html','trial.html','_new/index.html','_new/404.html']){
     const html=read(path)
     for(const [,id,value] of html.matchAll(/data-text="(\w+)"[^>]*>([^<]*)</g)){
       assert.equal(value,en[id],path+' '+id)
@@ -59,10 +59,14 @@ export async function checkWords(run,open){
       record.mode=record.flight.status='${result}'
       sessionStorage['street:flight']=JSON.stringify(record)
     })()`)
-    await open('/?lang=qps')
+  await open('/?lang=qps')
     assert(await run("sky.dataset.mode==='"+result+"'"))
     await scan()
   }
+  await open('/?lang=qps&look=new')
+  await scan()
+  await run('document.querySelector("[data-theme-toggle]").click()')
+  await scan()
   for(const path of ['/trial.html','/404.html']){
     await open(path+'?lang=qps')
     assert(await run('document.title.startsWith("⟦")'))

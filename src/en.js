@@ -115,5 +115,13 @@ export const en={
   "services": "Search sends your words to OpenStreetMap’s Nominatim. Use a nearby public landmark or type coordinates to skip this. Choosing a real place sends map tile numbers to OpenFreeMap. Both services can see your IP address.",
   "stored": "Searches, best times, preferences and map tiles stay in this browser. A flight stays in this tab. Street links and flight files reveal the exact place.",
   "remove": "Clearing removes saved places, best times and this flight. Undo lasts in memory until you leave or make another change.",
-  "clear": "Clear saved places"
+  "clear": "Clear saved places",
+  "cookie": "If you change the design with the button at the top, a cookie remembers your choice for a year, in all Loadout apps. It holds nothing else, and changing back deletes it.",
+  "newDesign": "New design",
+  "classicDesign": "Classic design",
+  "language": "Language",
+  "english": "English",
+  "dayMode": "Light mode",
+  "nightMode": "Dark mode",
+  "headline": "Fly by ear"
 }

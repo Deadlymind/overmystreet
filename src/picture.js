@@ -6,18 +6,23 @@ async function image(path){
   return item
 }
 export async function frame(world,{title,caption,credit='',social=false}){
-  const [sky,moon]=await Promise.all([image('/sky.svg'),image('/moon.svg')])
+  const {look,theme}=document.documentElement.dataset
+  const modern=look==='new'
+  const [sky,moon]=await Promise.all([
+    image(!modern?'/sky.svg':theme==='dark'?'/twilight.svg':'/dusk.svg'),
+    image(modern?'/ember.svg':'/moon.svg')
+  ])
   const sheet=document.createElement('canvas')
-  const w=sheet.width=social?1200:Math.max(800,Math.min(1800,world.width*2))
-  const h=sheet.height=social?630:Math.max(460,Math.round(w*world.height/world.width))
+  const w=sheet.width=social?1200:world.width
+  const h=sheet.height=social?630:world.height
   const g=sheet.getContext('2d')
   g.fillStyle='#181634'
   g.fillRect(0,0,w,h)
   g.drawImage(sky,0,0,w,h*.53)
-  const diameter=Math.min(w,h)*.14
+  const diameter=Math.min(w,h)*(modern?.205:.14)
   g.shadowColor='#ffdb987d'
   g.shadowBlur=35
-  g.drawImage(moon,w*.67,h*.135,diameter,diameter)
+  g.drawImage(moon,w*(modern&&w/h<1.3?.59:.67),h*(modern?.105:.135),diameter,diameter)
   g.shadowBlur=0
   g.drawImage(world,0,0,w,h)
   const shade=g.createLinearGradient(0,h*.55,0,h)

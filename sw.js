@@ -1,5 +1,6 @@
-const prefix='street-shell-',cacheName=prefix+'5'
-const files=['/trial.html','/style.css','/icon.svg','/sky.svg','/moon.svg','/vendor/earcut.js',
+const prefix='street-shell-',cacheName=prefix+'6'
+const files=['/new.css','/new-flight.webp','/src/new/dusk.js','/fonts/outfit.woff2','/fonts/big-shoulders.woff2','/twilight.svg','/dusk.svg','/ember.svg',
+  '/trial.html','/style.css','/icon.svg','/sky.svg','/moon.svg','/vendor/earcut.js',
   '/flight.webp','/app.webmanifest','/icon-180.png','/icon-192.png','/icon-512.png',
   ...['app','audio','echo','en','example','flight','frame','journey','night','picture','render','resume','scene','trial','words',
       'map/search','map/tiles','map/town','map/shape'].map(path=>'/src/'+path+'.js')]

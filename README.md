@@ -6,6 +6,8 @@
 
 Run `node tools/serve.mjs` and open [the game](http://127.0.0.1:4403/). No build or installation is needed. The separate [one-minute grey box flight](http://127.0.0.1:4403/trial.html) is available to try the controls first.
 
+The classic game opens first. [Try the second design](http://127.0.0.1:4403/?look=new) with a folded-wing bat, a city skyline, and light and dark palettes. The two designs use the same flight, map cache and saved times. Switching in flight pauses the game. Both pages are cached for offline use. A shared link from the new design opens it for the visit.
+
 Drag to turn and climb, or use the arrows. Shift speeds up. Space calls. P pauses or resumes. Use Enter to activate focused buttons. Calm flight turns more slowly, keeps the horizon level and suppresses the animated ripples and flapping. It starts on for people who prefer reduced motion. Pause if you feel dizzy.
 
 The bat automatically gains height near buildings. Fly over the actual roof footprint to win. If you are lined up on the last 48 metres, releasing the controls helps you land. Going more than 520 metres from home ends the flight. Calls cost 12 energy. A moth restores 23 and waiting restores 1.6 per second.
@@ -17,6 +19,8 @@ Pause for **Save picture** or **Flight file**. The picture shows the flight with
 ## Local data and map services
 
 The sample and sounds are made in your browser. After the first visit the service worker caches the game for offline play. A flight stays in the tab, including on a reload. If map tiles expire, the game keeps your flight and offers to reload them. Privacy → Clear saved places removes searches, tiles, best times and this tab’s flight. Undo is one step, held in memory until another change or navigation. A browser can remove cached or saved data. Use a flight file to keep a separate copy.
+
+If you change the design with the button at the top, a cookie remembers your choice for a year, in all Loadout apps. It holds nothing else, and changing back deletes it.
 
 Choosing a real town sends tile numbers to [OpenFreeMap](https://openfreemap.org/). Data by [OpenMapTiles](https://openmaptiles.org/) and [© OpenStreetMap contributors](https://www.openstreetmap.org/copyright), ODbL. Building outlines, heights, street names and the nearest roof can be incomplete or approximate. Trees, moths, windows and lighting are illustrative. Tiles are saved for up to seven days and 80 tiles. The example was made by a program.
 
@@ -43,3 +47,5 @@ Real addresses and external services, a physical phone or controller, battery us
 Plain JavaScript modules. Map geometry and tile loading adapted from Down My Street. The renderer uses a software depth buffer. [Earcut 3.3.0](https://github.com/mapbox/earcut) triangulates roof polygons, including holes. Its ISC licence is included in `vendor/`. The interface copy lives in `src/en.js`.
 
 The English catalogue supplies controls, messages, accessible labels, picture text, the trial and the 404 page. Open `/?lang=qps` for the bracket test. The browser check also compares static English labels against the catalogue.
+
+The second design uses Big Shoulders and Outfit. The fonts and their SIL Open Font Licences are in `fonts/`. The hosted design test uses Caddy on loopback with a second local hostname to check cross-app cookies, the offline cache and flight preservation.

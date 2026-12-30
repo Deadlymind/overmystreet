@@ -3,7 +3,7 @@ import {illuminate,wildlife,bat,wave} from './night.js'
 
 // Software z-buffer also works in browsers without WebGL. Project triangle vertices into
 // a single frame buffer. Interpolating inverse depth keeps intersecting surfaces correct.
-export function renderer(canvas){
+export function renderer(canvas,art=null,exportSize=null){
   const ctx=canvas.getContext('2d')
   let image,pixels,depth
   const X=[0,0,0],Y=[0,0,0],D=[0,0,0]
@@ -12,7 +12,7 @@ export function renderer(canvas){
     const begun=performance.now()
     const maxRatio=moving ? Math.sqrt(budget/(canvas.clientWidth*canvas.clientHeight)) : 2
     const ratio=Math.min(devicePixelRatio,maxRatio,1130/Math.max(canvas.clientWidth,canvas.clientHeight))
-    const w=Math.round(canvas.clientWidth*ratio),h=Math.round(canvas.clientHeight*ratio)
+    const w=exportSize?.width??Math.round(canvas.clientWidth*ratio),h=exportSize?.height??Math.round(canvas.clientHeight*ratio)
     if(!w||!h)return
     if(!image||image.width!==w||image.height!==h){
       canvas.width=w;canvas.height=h
@@ -55,14 +55,15 @@ export function renderer(canvas){
         }
       }
     })
-    const camera={x,y,z,c,s,C,S,w,h,focal}
+    const theme=art?document.documentElement.dataset.theme||'light':null
+    const camera={x,y,z,c,s,C,S,w,h,focal,theme}
     if(!f.trial)illuminate(pixels,depth,f,camera)
     ctx.putImageData(image,0,0)
     stats.calls++
     if(!f.trial){
-      stats.calls+=wave(ctx,f,camera)
+      stats.calls+=(art?.wave??wave)(ctx,f,camera)
       stats.calls+=wildlife(ctx,f,camera,depth)
-      stats.calls+=bat(ctx,f,camera)
+      stats.calls+=(art?.bat??bat)(ctx,f,camera)
     }
     // Preserve full resolution in stills. Reduce work when raster time is high.
     if(moving&&performance.now()-begun>33&&budget>61000)budget=Math.max(61000,budget*.75)

@@ -1,10 +1,10 @@
 import {echoSpeed,DURATION,REACH,light} from './echo.js'
 
-const ink=0xff180b0a
 // Reconstruct visible world positions from inverse depth. The wave sweeps over
 // each surface in metres, so a wall partly in range lights up one side first.
 export function illuminate(pixels,depth,f,camera) {
-  const {w,h,x,y,z,c,s,C,S,focal}=camera
+  const {w,h,x,y,z,c,s,C,S,focal,theme}=camera
+  const ink=theme==='light'?0xff281824:theme==='dark'?0xff251907:0xff180b0a
   const calls=f.calls, t=f.elapsed
   const speeds=calls.map(echoSpeed)
   for(let r=0;r<h;r++){
@@ -15,7 +15,7 @@ export function illuminate(pixels,depth,f,camera) {
       const distance=depth[o]?1/depth[o]:-y/vy
       // Mist on the horizon. Unlit ground fades smoothly into the night sky.
       const mist=Math.min(1,Math.max(0,-vy*7))
-      const dark=depth[o]?ink:((255*mist)|0)<<24|0x180b0a
+      const dark=depth[o]?ink:((255*mist)|0)<<24|(ink&0xffffff)
       if(!calls.length || distance>190){pixels[o]=dark;continue}
       const u=(q-w*.5)/focal
       const X=x+(c*u+s*forward)*distance, Y=y+vy*distance,Z=z+(s*u-c*forward)*distance
@@ -59,6 +59,18 @@ export function illuminate(pixels,depth,f,camera) {
         if((X+Z+2000)%.95<.052){red+=32;green+=20;blue+=17}
       }else if(noise<2){
         red=59;green=48;blue=116
+      }
+      if(theme){
+        const luminance=(red+green+blue)/3
+        if(theme==='light'){
+          red=luminance*1.66
+          green=luminance*.86
+          blue=53+luminance*.48
+        }else{
+          red=luminance*.44
+          green=luminance*1.43
+          blue=28+luminance*1.21
+        }
       }
       if(home){red=363;green=220;blue=65}
       // The leading edge has a narrow bright crest, then a dimmer interference band.

@@ -9,13 +9,14 @@ import {loadTown} from './map/town.js'
 import {search,save,read,forget} from './map/search.js'
 import {usable} from './resume.js'
 import {durations,bestKey,controller,streetHash,decodeStreet} from './journey.js'
-import {mountFrame,shareURL} from './frame.js'
+import {modern,mountFrame,shareURL} from './frame.js'
 import {savePicture,download} from './picture.js'
 import {onRoof} from './map/town.js'
 
 
 const $=selector=>document.querySelector(selector)
-const canvas=$('#world'), draw=renderer(canvas)
+const art=modern?await import('./new/dusk.js'):null
+const canvas=$('#world'), draw=renderer(canvas,art)
 const media=matchMedia('(prefers-reduced-motion: reduce)')
 let calm=media.matches || !!read('calm'), audible=read('sound')!==false
 let town,batches,place,flight,mode='ready',request=0,last=0,drag=null,buttonTurn=0
@@ -181,6 +182,7 @@ function loop(now){
     // A final call can arrive just after landing. Announce the result first,
     // with Fly again one deliberate Tab away.
     $('#outcome').focus({preventScroll:true})
+    if(modern)$('#launch').scrollIntoView({block:'nearest'})
     return
   }
   paint()
@@ -206,6 +208,7 @@ function pause(){
   if(mode==='running'){
     switchMode('paused')
     $('#launch').focus({preventScroll:true})
+    if(modern)$('#launch').scrollIntoView({block:'nearest'})
   }
 }
 function echo(){
@@ -283,13 +286,19 @@ window.addEventListener('popstate',()=>{
   if($('dialog[open]'))$('dialog[open]').close()
   else pause()
 })
+let activeDialog
 function show(dialog){
   pause()
+  activeDialog=dialog
   if(!history.state?.dialog)history.pushState({...history.state,dialog:true},'')
   dialog.showModal()
 }
 for(const dialog of document.querySelectorAll('dialog')){
   dialog.addEventListener('close',()=>{
+    // A file chooser can hand off to a confirmation in the same frame. Only
+    // the last modal owns that history entry, even if both close events queue.
+    if(activeDialog!==dialog||dialog.open)return
+    activeDialog=null
     if(history.state?.dialog&&!$('dialog[open]'))history.back()
   })
 }
@@ -318,7 +327,12 @@ $('#photo').onclick=async()=>{
   pause()
   $('#photo').disabled=true
   try{
-    await savePicture(canvas,{title:w.title,caption:mode==='ready'?w.go:recap(flight),credit:place?w.photoCredit:''})
+    const aspect=canvas.clientWidth/canvas.clientHeight
+    const width=Math.min(1800,Math.max(800,Math.round(1440*aspect)))
+    const height=Math.min(2200,Math.max(480,Math.round(width/aspect)))
+    const still=document.createElement('canvas')
+    renderer(still,art,{width,height})(batches,flight)
+    await savePicture(still,{title:w.title,caption:mode==='ready'?w.go:recap(flight),credit:place?w.photoCredit:''})
     set('#fileStatus',w.savedFile)
   }catch{set('#fileStatus',w.photoError)}
   finally{$('#photo').disabled=false}
@@ -447,4 +461,6 @@ $('#recover').onclick=()=>{if(pending)choose(pending.place,pending)}
 readLink()
 $('.still').hidden=true
 $('#launch').disabled=false
-mountFrame(w,{pending:()=>mode==='running'||!!$('dialog[open]')})
+window.addEventListener('loadout-theme',paint)
+document.querySelector('[data-switch]')?.addEventListener('click',pause)
+mountFrame(w,{languages:{en:w.english},pending:()=>!!$('#storage').textContent&&mode!=='ready'})

@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 480" preserveAspectRatio="none">
+<defs>
+ <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#49294d"/><stop offset=".38" stop-color="#e56051"/><stop offset=".71" stop-color="#ffb264"/><stop offset="1" stop-color="#e56a54"/></linearGradient>
+ <path id="swallow" d="M0 0l-15-7 8 8 7 4 6-7 13-6-12 1z"/>
+ <path id="spire" d="M0 0v-22h3l7-48 8 48h4V0Z"/>
+ <path id="row" d="M0 0v-12h17v-15h21v12h13v-24h29v8h7v17h20v-30h17v5h12v-9h15v39h30v-58h20v28h13v22h18V0Z"/>
+</defs>
+<path fill="url(#sky)" d="M0 0h1200v480H0z"/>
+<g fill="#ffe9c1" opacity=".32">
+ <path d="M0 155l349-9-131 9 33 2-251 4zM792 106l408-17v12zM295 228l324-19 156 3zM938 214l262-20v12z"/>
+</g>
+<g fill="#452547">
+ <use href="#swallow" x="242" y="195"/><use href="#swallow" transform="translate(278 172) scale(.65)"/><use href="#swallow" transform="translate(220 157) scale(.42)"/>
+ <use href="#swallow" transform="translate(315 194) scale(.43)"/><use href="#swallow" transform="translate(790 184) scale(.6)"/>
+</g>
+<path fill="#843d54" d="M0 212l109 32 36-12 122 45 96-11 190 40 86-30 71 15 138-31 64 21 77-39 79 9 132-42v271H0z"/>
+<g fill="#522e4b">
+ <use href="#row" x="0" y="290"/><use href="#row" x="190" y="309"/><use href="#row" x="395" y="324"/><use href="#row" x="595" y="320"/><use href="#row" x="800" y="309"/><use href="#row" x="1022" y="273"/>
+ <use href="#spire" x="82" y="278"/><use href="#spire" x="372" y="260"/><use href="#spire" x="1046" y="258"/>
+ <path d="M0 284l420 28 205 7 230-11 345-56v228H0z"/>
+</g>
+<path fill="#18192a" d="M0 302l237 27 181-3 237 21 545-43v176H0z"/>
+</svg>

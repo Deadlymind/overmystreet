@@ -200,3 +200,19 @@ dialog{overflow-wrap:anywhere}
 .skip{position:absolute;top:0;inset-inline-start:0;transform:translateY(-140%);display:flex;min-height:44px;min-width:44px;align-items:center;padding:8px;background:var(--night);z-index:20}
 .skip:focus{transform:none}
 noscript{display:block;padding:1rem}
+.frame,.language,[data-switch]{display:flex;align-items:center}
+.frame{gap:.3rem}
+.language,[data-switch],[data-theme-toggle]{justify-content:center;min-width:44px;min-height:44px;border-radius:24px}
+[data-switch]{text-decoration:none;padding-inline:10px;gap:8px;border:1px solid var(--line);font-size:14px;font-weight:600}
+.language{position:relative}
+.language select{position:absolute;opacity:0;width:100%;inset:0;cursor:pointer}
+.language:focus-within{outline:3px solid var(--sun);outline-offset:2px}
+#sky[data-mode=running]~#actions{display:none}
+@media(max-width:950px){[data-switch] span{display:none}}
+@media(max-width:660px){
+ header nav{order:3;width:100%;justify-content:flex-end}
+ header{min-height:80px;padding-block:6px}
+}
+@media(min-width:390px) and (max-width:660px){
+ header nav{margin-top:-3px}
+}
