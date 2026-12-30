@@ -28,7 +28,18 @@ export const en={
   mapError:'The map did not load. Try the example or another place.',
   erased:'Saved places and map tiles cleared.',
   damaged:'This flight is incomplete. Start a new flight to replace it.',
-  expired:'Your paused flight needs its map. Reloading requests nearby tiles from OpenFreeMap.',
+  expired:'Your flight needs its map. Reloading requests nearby tiles from OpenFreeMap.',
+  invalidLink:'This street link is incomplete or has changed. Ask for a fresh link.',
+  copied:'Link copied.',manual:'Select and copy the link above.',
+  exampleLink:'The link contains the example and the level.',
+  realLink:'Anyone with this link can see your exact coordinates and level. Share only a public place.',
+  bestTime:n=>'Best here · '+n+' s',
+  savedFile:'Your browser handles the download.',
+  photoError:'Could not save the picture. Try again after pausing.',
+  photoCredit:'OpenFreeMap · OpenMapTiles · © OpenStreetMap contributors',
+  fileError:'Choose a valid Over My Street flight file under 100 KB.',
+  sampleFlight:'Program-made example',
+  mapChanged:'The map has changed since this flight. Choose a new place or try the example.',
   retry:'Reload map',restored:'Your flight is back.',undo:'Undo',undone:'Saved places restored.',
   storeError:'Storage is unavailable or full. Changes may not survive a reload.',
   success:'Moth caught', wait:'Rest to recharge', align:'Straight ahead',
@@ -50,6 +61,7 @@ export const en={
         </button>
         <button id="calm" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M3 9q5-5 9 0t9 0M3 15q5-5 9 0t9 0"/></svg>Calm flight</button>
         <button id="help" aria-label="How to fly" title="How to fly">?</button>
+        <!-- Design and language controls go here. -->
       </nav>
     </header>
     <main>
@@ -80,11 +92,23 @@ export const en={
       <section id="tray">
         <div id="where">
           <svg viewBox="0 0 24 24"><path d="M12 22S4 14 4 9a8 8 0 1 1 16 0c0 5-8 13-8 13Z"/><circle cx="12" cy="9" r="2.5"/></svg>
-          <div><h2 id="town"></h2><p id="source"></p></div>
+          <div><h2 id="town"></h2><p id="source"></p><p id="best"></p></div>
         </div>
         <button id="change">Change town <span>↗</span></button>
       </section>
       <div id="restore" hidden><button id="undo">Undo</button></div>
+      <div id="actions">
+        <label for="level">Level</label>
+        <select id="level">
+          <option value="easy">Easy · 90 s</option>
+          <option value="normal" selected>Normal · 60 s</option>
+          <option value="hard">Hard · 40 s</option>
+        </select>
+        <button id="share">Send my street</button>
+        <button id="photo">Save picture</button>
+        <button id="file">Flight file</button>
+      </div>
+      <p role="status" id="fileStatus"></p>
       <p id="tips">Drag to steer or use <kbd>←</kbd> <kbd>→</kbd> <em>·</em> <kbd>Space</kbd> to call <em>·</em> Catch moths for energy</p>
     </main>
     <footer>
@@ -96,10 +120,12 @@ export const en={
     <dialog id="guide">
       <button data-close aria-label="Close">×</button>
       <h2>How to fly</h2>
-      <p>Find your roof in 60 seconds. Follow the arrow and fly over the bright golden building. Your bat lifts over obstacles on its own.</p>
+      <p>Choose a level and follow the arrow to your roof before dawn. Fly over the golden building. Your bat lifts over obstacles on its own.</p>
       <p>Drag or hold the arrow buttons to steer. Tap <b>Call</b> to see for about two seconds. Catch golden moths to regain energy, or wait for it to return.</p>
       <p>Use <b>← →</b> to turn, <b>↑ ↓</b> to climb or dive, <b>Shift</b> to sprint, <b>Space</b> to call and <b>P</b> to pause. On a keyboard, press Enter on a focused button.</p>
       <p>If flying makes you dizzy, pause. Calm flight turns more slowly and keeps the horizon level.</p>
+      <p>On a standard gamepad, steer with the left stick or pad. Press A to call, hold B to sprint and press Menu to pause. Use Resume to fly on.</p>
+      <p>Pause to save a picture or a flight file. Your best time is kept for each place and level.</p>
       <a href="/trial.html">Try the grey box flight</a>
     </dialog>
     <dialog id="places">
@@ -117,12 +143,39 @@ export const en={
       <button id="example">Use the program-made example</button>
       <div class="credit"></div>
     </dialog>
+    <dialog id="send">
+      <button data-close aria-label="Close">×</button>
+      <h2>Send my street</h2>
+      <p id="disclose"></p>
+      <label for="link">Street link</label>
+      <input id="link" readonly dir="ltr">
+      <button class="primary" id="copy">Copy link</button>
+      <p id="copied" role="status"></p>
+    </dialog>
+    <dialog id="receive">
+      <button data-close aria-label="Close">×</button>
+      <h2>Open this flight?</h2>
+      <p id="sharedTown" dir="auto"></p>
+      <p id="shareWarning">Opening the map requests nearby tiles from OpenFreeMap.</p>
+      <button id="accept" class="primary">Open flight</button>
+      <p id="opening" role="status"></p>
+    </dialog>
+    <dialog id="backup">
+      <button data-close aria-label="Close">×</button>
+      <h2>Flight file</h2>
+      <p>The file contains your flight and exact place. Keep it private. A real town needs its map again on another device.</p>
+      <button id="saveFlight" class="primary">Save flight</button>
+      <label for="loadFlight">Open a saved flight</label>
+      <input id="loadFlight" type="file" accept=".json,application/json">
+      <p id="backupStatus" role="status"></p>
+    </dialog>
     <dialog id="data">
       <button data-close aria-label="Close">×</button>
       <h2>Privacy</h2>
       <p>Play the example entirely on this device. No tracking, account or location permission.</p>
       <p>Search sends your words to OpenStreetMap’s Nominatim. Use a nearby public landmark or type coordinates to skip this. Choosing a real place sends map tile numbers to OpenFreeMap. Both services can see your IP address.</p>
-      <p>Search results, preferences and map tiles are saved in this browser. The current flight stays in this tab. Clearing saved places resets your flight. Undo is available here until you leave or make another change.</p>
+      <p>Searches, best times, preferences and map tiles stay in this browser. A flight stays in this tab. Street links and flight files reveal the exact place.</p>
+      <p>Clearing removes saved places, best times and this flight. Undo lasts in memory until you leave or make another change.</p>
       <button id="clear">Clear saved places</button>
       <button id="undoClear" hidden>Undo</button>
       <p id="cleared" role="status"></p>

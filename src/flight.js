@@ -49,6 +49,6 @@ export function advance(town,f,input,dt){
   f.y=Math.max(minimum, f.y+clamp(rise,-17*dt,25*dt))
   f.elapsed+=dt
   if(!f.trial && above(town.home,f.x,f.z))f.status='home'
-  else if(f.elapsed>=60)f.status='dawn'
+  else if(f.elapsed>=(f.duration??60))f.status='dawn'
   else if(!f.trial && dist(f,f.target)>520)f.status='lost'
 }

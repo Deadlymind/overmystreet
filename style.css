@@ -154,6 +154,22 @@ h1,nav,#where,button,a,dialog p,dialog label{max-width:100%;overflow-wrap:anywhe
 footer a,dialog a,#missing a{display:inline-flex;align-items:center}
 #credits,.credit{display:flex;gap:0 .5em;flex-wrap:wrap;align-items:center}
 #restore{text-align:center;padding-top:8px}
+#best,#fileStatus,#copied,#opening,#backupStatus{color:var(--sun);font-size:14px}
+#actions{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;padding-top:14px}
+#actions label{margin:0}
+#actions button,#actions select{font-size:14px}
+select{font:inherit;min-height:44px;max-width:100%;padding:6px;background:#14142a;color:var(--text);border:1px solid #756e97;border-radius:12px}
+select:focus-visible{outline:3px solid var(--sun);outline-offset:4px}
+#link,#loadFlight{display:block;width:100%;margin-bottom:16px}
+#fileStatus{text-align:center;margin-top:4px}
+#sky[data-mode="running"]~#actions{display:none}
+dialog{overflow-wrap:anywhere}
+#missing h1{font-size:clamp(40px,25vw,126px)}
+#tips{padding-block:10px}
+@media(max-width:650px){
+ #actions label{position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden}
+ #actions button,#actions select{flex:1 1 42%;font-size:13px}
+}
 #storage:not(:empty),#recovery{padding:12px;color:var(--sun)}
 #sky{display:flex;flex-direction:column;justify-content:space-between;min-height:clamp(395px,calc(100svh - 290px),620px);height:auto}
 #stats,#pilot,#preview{position:relative;inset:auto}

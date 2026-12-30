@@ -1,6 +1,6 @@
 # Over My Street
 
-Fly a bat over a real or program-made town. A call reveals the scene for about two seconds. Catch golden moths for energy and follow the arrow to your roof in 60 seconds.
+[Play Over My Street](https://overmystreet.deadlymind.com/). Fly a bat over a real or program-made town. Each call reveals the scene for about two seconds. Catch golden moths for energy and follow the arrow to your roof before dawn.
 
 ## Start
 
@@ -10,9 +10,13 @@ Drag to turn and climb, or use the arrows. Shift speeds up. Space calls. P pause
 
 The bat automatically gains height near buildings. Fly over the actual roof footprint to win. If you are lined up on the last 48 metres, releasing the controls helps you land. Going more than 520 metres from home ends the flight. Calls cost 12 energy. A moth restores 23 and waiting restores 1.6 per second.
 
+Easy gives 90 seconds, Normal 60 and Hard 40. A standard gamepad works once the flight starts. Use the stick or directional pad, A to call, B to sprint and Menu to pause. Tap Resume to continue. Your best time for each place and level stays in this browser.
+
+Pause for **Save picture** or **Flight file**. The picture shows the flight without the controls or address. The JSON file restores this flight, including the exact place. Keep it private. **Send my street** copies a link containing the level and the precise coordinates after the #, never the search words or your record. Share only public places. The recipient chooses whether to load a real map. A changed map can have a different target.
+
 ## Local data and map services
 
-The sample and sounds are made in your browser. After the first visit the service worker caches the game for offline play. A paused flight stays in the tab, including on a reload. A saved map can resume while its tiles are cached. A browser can remove cached data. Privacy → Clear saved places removes searches, tiles and the current flight.
+The sample and sounds are made in your browser. After the first visit the service worker caches the game for offline play. A flight stays in the tab, including on a reload. If map tiles expire, the game keeps your flight and offers to reload them. Privacy → Clear saved places removes searches, tiles, best times and this tab’s flight. Undo is one step, held in memory until another change or navigation. A browser can remove cached or saved data. Use a flight file to keep a separate copy.
 
 Choosing a real town sends tile numbers to [OpenFreeMap](https://openfreemap.org/). Data by [OpenMapTiles](https://openmaptiles.org/) and [© OpenStreetMap contributors](https://www.openstreetmap.org/copyright), ODbL. Building outlines, heights, street names and the nearest roof can be incomplete or approximate. Trees, moths, windows and lighting are illustrative. Tiles are saved for up to seven days and 80 tiles. The example was made by a program.
 
@@ -27,11 +31,12 @@ Run `node test/proof.mjs`. Two generated layouts each of old town, high-rises, s
 - 10 of 10 correct roofs, 27.4–35.5 seconds, 9,454 simulation frames.
 - Up to 54 draw calls including worst-case overlay allowance, and 10,828 scene triangles per frame. Limits are 200 and 400,000.
 - All frames submit the same geometry as the game. 80 frames also run through the software rasterizer with instrumented Canvas operations. Counts cover submitted triangle batches, a pixel buffer transfer and Canvas fills and strokes. GPU internals are outside these numbers.
-- On each push to main GitHub Actions runs this proof and Playwright in Chromium, Firefox and WebKit. Browser checks use synthetic saved geocoder and map responses, including a 380-house vector tile. Passing checks replace the files in the `live` release.
+- The builder repeated an independent calculation in 30 more towns. All 30 reached the right roof, with zero collisions in 35,480 frames and a largest vertical step of 0.68 m. In a short Chromium sample at four times CPU slowdown the flight drew about 23 frames per second. This does not predict a phone’s speed.
+- On pushes to next and main GitHub Actions runs this proof and Playwright in Chromium, Firefox and WebKit. Browser checks use synthetic saved geocoder and map responses, including a 380-house vector tile. Only passing main checks replace the files in the `live` release.
 
 ## Not tested
 
-Real addresses and external services, a physical phone, battery use, player comfort and how much fun it is to fly. The proof measures submitted work, not the frame rate of a given phone.
+Real addresses and external services, a physical phone or controller, battery use, player comfort and how much fun it is to fly. The proof measures submitted work, not the frame rate of a given phone.
 
 ## Code
 

@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {chromium,firefox,webkit} from 'playwright'
 import {regressions} from './repairs.mjs'
+import {extras} from './extras.mjs'
 
 const tile=readFileSync(new URL('./houses.pbf',import.meta.url)).toString('base64')
 for(const engine of [chromium,firefox,webkit]){
@@ -100,6 +101,11 @@ for(const engine of [chromium,firefox,webkit]){
     const reload=async()=>{await fixes.goto('http://127.0.0.1:4403/');await fixes.waitForSelector('#sky[data-mode]')}
     await reload()
     await regressions(code=>fixes.evaluate(code),reload,tile)
+    const features=await browser.newPage({viewport:{width:1440,height:900}})
+    features.on('pageerror',e=>errors.push(e.message))
+    const open=async href=>{await features.goto(href);await features.waitForSelector('#sky[data-mode]');await features.waitForTimeout(120)}
+    await open('http://127.0.0.1:4403/')
+    await extras(code=>features.evaluate(code),open)
     assert.deepEqual(errors,[])
     console.log(engine.name(),'passed flight, controls, pause, saved tile, offline reload')
   }finally{await browser.close()}
