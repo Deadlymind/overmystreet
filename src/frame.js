@@ -30,7 +30,7 @@ export function shareURL(hash=location.hash) {
   url.hash=hash;
   return url.href;
 }
-export function mountFrame(w,{languages={en:w.english},pending=()=>false}={}) {
+export function mountFrame(w,{languages={"en":"English","fr":"Français","ar":"العربية","tr":"Türkçe","es":"Español","de":"Deutsch","it":"Italiano","pt":"Português","nl":"Nederlands","pl":"Polski","ru":"Русский","uk":"Українська","hi":"हिन्दी","bn":"বাংলা","id":"Bahasa Indonesia","vi":"Tiếng Việt","ja":"日本語","ko":"한국어","zh":"简体中文","ur":"اردو"},pending=()=>false,changeLanguage}={}) {
   const switcher=document.querySelector('[data-switch]');
   const language=document.querySelector('[data-language]');
   const theme=document.querySelector('[data-theme-toggle]');
@@ -46,8 +46,10 @@ export function mountFrame(w,{languages={en:w.english},pending=()=>false}={}) {
     switcher.addEventListener('focus',prepare);
     switcher.addEventListener('pointerdown',prepare);
     switcher.addEventListener('click',prepare);
+    window.addEventListener('loadout-language',prepare);
   }
   if(language){
+    language.replaceChildren();
     language.ariaLabel=w.language;
     language.title=w.language;
     for(const [id,name] of Object.entries(languages)){
@@ -55,11 +57,23 @@ export function mountFrame(w,{languages={en:w.english},pending=()=>false}={}) {
       option.lang=id; option.dir='auto'; language.add(option);
     }
     language.value=document.documentElement.lang;
-    language.onchange=()=>{
+    language.onchange=async()=>{
       const url=new URL(location.href);
+      if(changeLanguage){
+        language.disabled=true;
+        try{ language.value=await changeLanguage(language.value); }
+        finally{ language.disabled=false; }
+        language.title=language.ariaLabel=w.language;
+        if(switcher)switcher.title=switcher.ariaLabel=modern?w.classicDesign:w.newDesign;
+        if(theme)theme.title=theme.ariaLabel=document.documentElement.dataset.theme==='dark'?w.dayMode:w.nightMode;
+      }
       url.searchParams.set('lang',language.value);
       try{localStorage.setItem('loadout.language',language.value);}catch{}
-      if(pending()) window.open(url.href,'_blank','noopener');
+      if(changeLanguage){
+        history.replaceState(history.state,'',url);
+        window.dispatchEvent(new Event('loadout-language'));
+      }
+      else if(pending()) window.open(url.href,'_blank','noopener');
       else location.replace(url.href);
     };
   }
@@ -82,9 +96,11 @@ export function mountFrame(w,{languages={en:w.english},pending=()=>false}={}) {
     };
     system.addEventListener('change',apply);
   }
+  // The shared trial does not represent a choice of design.
   try { if('serviceWorker' in navigator) {
     const sw=navigator.serviceWorker;
-    const tell=()=>sw.controller?.postMessage({type:'page',look,lang:document.documentElement.lang});
+    const type=location.pathname==='/trial.html'?'trial':'page';
+    const tell=()=>sw.controller?.postMessage({type,look,lang:document.documentElement.lang});
     let controlled=!!sw.controller;
     sw.addEventListener('controllerchange',()=>{
       if(controlled && !pending())location.reload();
@@ -92,6 +108,7 @@ export function mountFrame(w,{languages={en:w.english},pending=()=>false}={}) {
     });
     sw.register('/sw.js',{updateViaCache:'none'}).then(()=>sw.ready).then(tell).catch(()=>{});
     addEventListener('pageshow',tell);
+    addEventListener('loadout-language',tell);
     document.addEventListener('visibilitychange',()=>{if(!document.hidden)tell();});
   } } catch { /* storage can be disabled */ }
 }

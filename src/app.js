@@ -1,4 +1,4 @@
-import {w,seconds,metres,loading,recap,bestTime,energyValue} from './words.js'
+import {w,seconds,metres,loading,recap,bestTime,energyValue,changeLanguage} from './words.js'
 import {sampleTown} from './example.js'
 import {scene} from './scene.js'
 import {renderer} from './render.js'
@@ -142,6 +142,14 @@ function switchMode(status){
   paint()
   snapshot()
 }
+function showTown(){
+  const preset=presets.find(([lat,lon])=>place&&place.lat===lat&&place.lon===lon)
+  const title=preset?w[preset[2]]:place?.title
+  set('#town',place ? (town.streetOf(town.home.x,town.home.z)||title.split(',')[0]) : w.sample)
+  set('#source',place?w.mapped:w.auto)
+  $('#town').title=title||w.sample
+  displayBest()
+}
 function setup(map,location,saved,status,selected=level){
   level=selected
   town=map
@@ -149,10 +157,7 @@ function setup(map,location,saved,status,selected=level){
   batches=scene(map)
   flight=saved||night(town)
   feedback=''
-  set('#town',location ? (town.streetOf(town.home.x,town.home.z)||location.title.split(',')[0]) : w.sample)
-  set('#source',location?w.mapped:w.auto)
-  $('#town').title=location?.title||w.sample
-  displayBest()
+  showTown()
   switchMode(status||(saved?'paused':'ready'))
 }
 function loop(now){
@@ -244,7 +249,7 @@ function setCalm(value){
 $('#calm').onclick=()=>setCalm(!calm)
 media.addEventListener('change',e=>setCalm(e.matches))
 window.addEventListener('keydown',e=>{
-  if($('dialog[open]'))return
+  if($('dialog[open]')||e.target.tagName==='SELECT')return
   if(e.code==='Space' && e.target===$('#outcome')){e.preventDefault();return}
   if(e.code==='KeyP'&&!e.repeat){if(mode==='paused')launch(); else pause();return}
   if(mode!=='running')return
@@ -418,7 +423,12 @@ function choice(el,p){
   btn.onclick=()=>choose(p)
   $(el).append(btn)
 }
-for(const [lat,lon,title] of [[47.5622,13.6493,w.hallstatt],[35.6595,139.7005,w.tokyo],[52.5219,13.4132,w.berlin]])choice('#presets',{lat,lon,title})
+const presets=[[47.5622,13.6493,'hallstatt'],[35.6595,139.7005,'tokyo'],[52.5219,13.4132,'berlin']]
+function showPresets(){
+  $('#presets').replaceChildren()
+  for(const [lat,lon,id] of presets)choice('#presets',{lat,lon,title:w[id]})
+}
+showPresets()
 $('#search').onsubmit=async e=>{
   e.preventDefault()
   $('#results').replaceChildren()
@@ -463,4 +473,19 @@ $('.still').hidden=true
 $('#launch').disabled=false
 window.addEventListener('loadout-theme',paint)
 document.querySelector('[data-switch]')?.addEventListener('click',pause)
-mountFrame(w,{languages:{en:w.english},pending:()=>!!$('#storage').textContent&&mode!=='ready'})
+// A language change never discards a flight, pending map or in-memory undo.
+async function translateFlight(lang){
+  pause()
+  const old={...w}
+  const chosen=await changeLanguage(lang)
+  for(const selector of ['#recovery span','#storage','#cleared','#status']){
+    const key=Object.keys(old).find(id=>old[id]===$(selector).textContent)
+    if(key)set(selector,w[key])
+  }
+  feedback=''
+  showTown()
+  showPresets()
+  switchMode(mode)
+  return chosen
+}
+mountFrame(w,{changeLanguage:translateFlight,pending:()=>!!$('#storage').textContent&&mode!=='ready'})

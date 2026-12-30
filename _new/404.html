@@ -2,6 +2,8 @@
 <html lang="en" data-look="new">
 <head>
 <meta charset="utf-8">
+<style>html[data-arriving] body{visibility:hidden}</style>
+<script src="/language-start.js"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" href="/icon.svg">
 <link rel="stylesheet" href="/style.css">
@@ -9,9 +11,11 @@
 <link rel="preload" href="/fonts/big-shoulders.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/new.css">
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('loadout.theme')||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light')}catch{}</script>
+<link rel="stylesheet" href="/locale.css">
 </head>
 <body>
+<div class="standalone"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></svg><select data-language translate="no"></select></div>
 <main id="missing"><h1>404</h1><a href="/?look=new" data-text="back">Find your way home →</a></main>
-<script type="module" src="/src/words.js"></script>
+<script type="module" src="/src/standalone.js"></script>
 </body>
 </html>

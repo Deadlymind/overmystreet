@@ -2,6 +2,8 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<style>html[data-arriving] body{visibility:hidden}</style>
+<script src="/language-start.js"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0b0a1b">
 <meta name="description" data-content="description" content="Fly a bat over your town and find your roof before dawn.">
@@ -24,6 +26,7 @@
 <link rel="icon" href="/icon.svg">
 <link rel="stylesheet" href="/style.css">
 <title data-text="title">Over My Street</title>
+<link rel="stylesheet" href="/locale.css">
 </head>
 <body>
     <a href="#game" class="skip" data-text="skip">Skip to flight</a>
@@ -36,7 +39,7 @@
         <button id="calm" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M3 9q5-5 9 0t9 0M3 15q5-5 9 0t9 0"/></svg><span data-text="calm">Calm flight</span></button>
         <button id="help" aria-label="How to fly" data-label="help" title="How to fly" data-title="help">?</button>
       </nav>
-      <div class="frame"><a data-switch href="/?look=new-kept"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 3h6v15a3 3 0 0 1-6 0zM10 9l5-5 4 4-9 10M12 15h9v6H7"/><circle cx="7" cy="17.5" r=".6"/></svg><span data-text="newDesign">New design</span></a><span class="language"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></svg><select data-language></select></span></div>
+      <div class="frame"><a data-switch href="/?look=new-kept"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 3h6v15a3 3 0 0 1-6 0zM10 9l5-5 4 4-9 10M12 15h9v6H7"/><circle cx="7" cy="17.5" r=".6"/></svg><span data-text="newDesign">New design</span></a><span class="language"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></svg><select data-language translate="no"></select></span></div>
     </header>
     <main id="game">
       <div id="recovery" role="status" hidden><span></span> <button id="recover" hidden data-text="retry">Reload map</button></div>
@@ -110,7 +113,7 @@
       <div id="presets"></div>
       <form id="search">
         <label for="query" data-text="query">Address, place or coordinates</label>
-        <div><input id="query" type="text" maxlength="180" autocomplete="off" placeholder="Street, town" data-placeholder="queryHint"><button class="primary" type="submit" data-text="search">Search</button></div>
+        <div><input id="query" dir="auto" type="text" maxlength="180" autocomplete="off" placeholder="Street, town" data-placeholder="queryHint"><button class="primary" type="submit" data-text="search">Search</button></div>
       </form>
       <p class="fine" data-text="placePrivacy">Search sends your words to Nominatim. Keep private details out. Coordinates stay here. Choosing a real place requests nearby tiles from OpenFreeMap. Searches and tiles are saved here.</p>
       <p id="status" role="status"></p>
@@ -130,7 +133,7 @@
     <dialog id="receive" aria-labelledby="receiveHeading">
       <button data-close aria-label="Close" data-label="close">×</button>
       <h2 id="receiveHeading" data-text="receive">Open this flight?</h2>
-      <p id="sharedTown" dir="auto"></p>
+      <p id="sharedTown" translate="no" dir="auto"></p>
       <p id="shareWarning" data-text="mapPrivacy">Opening the map requests nearby tiles from OpenFreeMap.</p>
       <button id="accept" class="primary" data-text="accept">Open flight</button>
       <p id="opening" role="status"></p>

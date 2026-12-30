@@ -5,7 +5,7 @@ async function image(path){
   await item.decode()
   return item
 }
-export async function frame(world,{title,caption,credit='',social=false}){
+export async function frame(world,{title,caption,credit='',social=false,lang=document.documentElement.lang}){
   const {look,theme}=document.documentElement.dataset
   const modern=look==='new'
   const [sky,moon]=await Promise.all([
@@ -36,13 +36,20 @@ export async function frame(world,{title,caption,credit='',social=false}){
   g.fillStyle='#fcf5ff'
   g.font='italic bold '+(social?67:47)+'px Georgia,serif'
   g.fillText(title,w/2,base-52,w*.9)
+  const font=({ar:'Tahoma',ur:'Tahoma',hi:'Nirmala UI',bn:'Nirmala UI',ja:'Meiryo',ko:'Malgun Gothic',zh:'Microsoft YaHei'})[lang] || 'Segoe UI'
+  g.direction=/^(ar|ur)$/.test(lang)?'rtl':'ltr'
+  const line=(value,y,width,size)=>{
+    do{
+      g.font='500 '+size+'px "'+font+'", system-ui, sans-serif'
+      if(g.measureText(value).width<=width)break
+    }while(--size>=17)
+    g.fillText(value,w/2,y,width)
+  }
   g.fillStyle='#ffcf81'
-  g.font='500 '+(social?30:26)+'px system-ui'
-  g.fillText(caption,w/2,base,w*.92)
+  line(caption,base,w*.92,social?30:26)
   if(credit){
     g.fillStyle='#ded9f4'
-    g.font='19px system-ui'
-    g.fillText(credit,w/2,h-26,w*.93)
+    line(credit,h-26,w*.93,19)
   }
   return sheet
 }

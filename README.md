@@ -44,8 +44,10 @@ Real addresses and external services, a physical phone or controller, battery us
 
 ## Code
 
-Plain JavaScript modules. Map geometry and tile loading adapted from Down My Street. The renderer uses a software depth buffer. [Earcut 3.3.0](https://github.com/mapbox/earcut) triangulates roof polygons, including holes. Its ISC licence is included in `vendor/`. The interface copy lives in `src/en.js`.
+Plain JavaScript modules. Map geometry and tile loading adapted from Down My Street. The renderer uses a software depth buffer. [Earcut 3.3.0](https://github.com/mapbox/earcut) triangulates roof polygons, including holes. Its ISC licence is included in `vendor/`.
 
-The English catalogue supplies controls, messages, accessible labels, picture text, the trial and the 404 page. Open `/?lang=qps` for the bracket test. The browser check also compares static English labels against the catalogue.
+The globe switches between 20 languages. Changing the language pauses a flight and keeps its position, remaining time, level and energy. The address parameter `?lang=ja` takes priority over your saved choice, then browser languages and finally English. The selected language and English are available offline once cached. Street links leave language up to the recipient.
+
+`src/en.js` and `locales/*.json` supply controls, messages, accessible labels, picture text, the trial and the 404 page. Open `/?lang=qps` for the bracket test. The hosted workflow checks keys, phrases and placeholders, then runs `tools/pages.mjs` to write translated HTML and manifests into the static site. The hosted language check captures both designs at three widths and reopens flight files and pictures in Arabic, Japanese, Russian, German and Hindi.
 
 The second design uses Big Shoulders and Outfit. The fonts and their SIL Open Font Licences are in `fonts/`. The hosted design test uses Caddy on loopback with a second local hostname to check cross-app cookies, the offline cache and flight preservation.

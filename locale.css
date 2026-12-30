@@ -1,0 +1,94 @@
+/* Set in the head before the first English node can paint. */
+html[data-arriving] body {visibility:hidden}
+html:lang(ar) :is(body,button,input,select,textarea,dialog,h1,h2,h3,p) {
+ font-family:'Noto Sans Arabic','Geeza Pro',Tahoma,Arial,sans-serif;
+ letter-spacing:normal;
+}
+html:lang(ur) :is(body,button,input,select,textarea,dialog,h1,h2,h3,p) {
+ font-family:'Noto Naskh Arabic','Noto Sans Arabic','Urdu Typesetting','Geeza Pro',Tahoma,Arial,sans-serif;
+ letter-spacing:normal;
+}
+html:lang(hi) :is(body,button,input,select,textarea,dialog,h1,h2,h3,p) {
+ font-family:'Nirmala UI','Kohinoor Devanagari','Noto Sans Devanagari',Mangal,sans-serif;
+ letter-spacing:normal;
+}
+html:lang(bn) :is(body,button,input,select,textarea,dialog,h1,h2,h3,p) {
+ font-family:'Nirmala UI','Kohinoor Bangla','Noto Sans Bengali',Vrinda,sans-serif;
+ letter-spacing:normal;
+}
+html:lang(ja) :is(body,button,input,select,textarea,dialog,h1,h2,h3,p) {
+ font-family:'Hiragino Sans','Yu Gothic UI',Meiryo,'Noto Sans JP',system-ui,sans-serif;
+ letter-spacing:normal;
+ line-break:strict;
+}
+html:lang(ko) :is(body,button,input,select,textarea,dialog,h1,h2,h3,p) {
+ font-family:'Apple SD Gothic Neo','Malgun Gothic','Noto Sans KR',system-ui,sans-serif;
+ word-break:keep-all;
+}
+html:lang(zh) :is(body,button,input,select,textarea,dialog,h1,h2,h3,p) {
+ font-family:'PingFang SC','Microsoft YaHei','Noto Sans SC',system-ui,sans-serif;
+}
+html[dir=rtl] :is(canvas, video, code, pre, input[type=number], input[type=range], input[type=time], input[type=date], [data-map], [data-numeric]) {
+ direction:ltr;
+ unicode-bidi:isolate;
+}
+html[dir=rtl] :is(button,summary) {letter-spacing:normal}
+[data-language] option {background:Canvas;color:CanvasText;font:normal 16px/1.45 system-ui,sans-serif}
+
+.standalone{display:grid;place-items:center;position:absolute;inset-inline-end:8px;top:8px;z-index:3;width:44px;height:44px}
+.standalone svg{width:22px;height:22px;stroke:currentColor;stroke-width:1.8;fill:none}
+.standalone [data-language]{position:absolute;inset:0;width:44px;height:44px;opacity:0;cursor:pointer}
+.standalone:focus-within{outline:3px solid currentColor}
+
+/* Compass and flight controls refer to real physical directions. */
+#pilot,#timer,#range,#bar,#sharedTown[dir=ltr]{direction:ltr;unicode-bidi:isolate}
+html[dir=rtl] #call span{direction:rtl}
+html[dir=rtl] #power{text-align:end}
+html[dir=rtl] #bar{margin-inline:0 auto}
+html[dir=rtl] #timer{text-align:right}
+html[dir=rtl] #credits{margin-left:0;margin-right:auto}
+dialog h2{margin-inline:0 50px}
+dialog [data-close]{width:44px;padding-inline:0}
+html[dir=rtl] [data-close]{left:14px;right:auto}
+html[dir=rtl] :is(#example,#results button){text-align:start}
+html[dir=rtl] #stats{letter-spacing:normal}
+html[dir=rtl] #stats span{letter-spacing:normal;font-size:14px}
+html:is(:lang(ur),:lang(ar),:lang(hi),:lang(bn),:lang(ko),:lang(ja),:lang(zh)) :is(#headline,#preview h2,dialog h2,#timer,#source,#town){
+  font-family:inherit;letter-spacing:normal;font-style:normal;line-height:1.4;
+}
+html:not(:lang(en)) #headline{font-size:clamp(44px,5.25vw,76px);line-height:1.08;letter-spacing:normal}
+html:is(:lang(ur),:lang(ar),:lang(hi),:lang(bn),:lang(ko),:lang(ja),:lang(zh)) #headline{font-size:clamp(38px,3.6vw,58px);line-height:1.45}
+html:lang(ur) :is(p,button,dialog h2,select,label){line-height:1.74}
+html:not(:lang(en)) :is(button,dialog p,dialog h2,dialog a,#stats,#where){overflow-wrap:normal}
+html:not(:lang(en)) #results button{overflow-wrap:anywhere}
+#where>div{overflow-wrap:anywhere}
+html:not(:lang(en)) #level{max-width:100%;width:auto}
+#loadFlight{position:absolute;width:1px;height:1px;margin:0;padding:0;clip-path:inset(50%);overflow:hidden;border:0}
+html:not(:lang(en)) #stats span{text-transform:none;letter-spacing:normal}
+html:not(:lang(en)) :is(#source,#best,#calm,#launch,#headline){overflow-wrap:normal}
+label[for=loadFlight]{min-height:44px;display:flex;align-items:center;text-decoration:underline;text-underline-offset:.2em;cursor:pointer}
+label[for=loadFlight]:has(+input:focus-visible){outline:3px solid var(--sun)}
+@media(max-width:820px){
+  html:not(:lang(en)) #headline{font-size:clamp(29px,8vw,49px);line-height:1.25}
+  html:is(:lang(ur),:lang(ar),:lang(bn),:lang(hi)) #headline{line-height:1.5}
+  html:not(:lang(en)) #actions button{flex-basis:auto}
+  html:not(:lang(en)) #actions #level{flex-basis:auto;max-width:100%}
+  html:not(:lang(en)) #pilot #call{font-size:15px;padding-inline:8px}
+  html:not(:lang(en)) #preview button{flex-basis:auto;font-size:16px}
+  html:not(:lang(en)) dialog h2{font-size:25px}
+  html:not(:lang(en)) #source{font-size:13px}
+}
+@media(max-width:389px){
+  html:is(:lang(ru),:lang(uk)) #dataHeading{font-size:clamp(17px,5.6vw,21px)}
+  html:not(:lang(en)) #pilot #call svg{display:none}
+  html:not(:lang(en)) #pilot #call{max-width:calc(100% - 158px)}
+  html:not(:lang(en)) #pilot #pause{padding:0 8px}
+  html:not(:lang(en)) #preview h2{font-size:24px}
+  html:not(:lang(en)) #stats{padding-inline:10px}
+}
+@media(max-height:700px) and (orientation:portrait){
+  html:not(:lang(en)) #deck{margin-top:6px}
+  html:not(:lang(en)) #headline{font-size:24px;margin-bottom:5px}
+  html:not(:lang(en)) #deck #preview p{font-size:14px}
+  html:not(:lang(en)) #deck #preview h2{margin-top:0}
+}
