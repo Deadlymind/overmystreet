@@ -40,6 +40,21 @@ for(const engine of [chromium,firefox,webkit]){
         }
         await page.goto(home);
         await ready('classic');
+        if(width===390){
+          const sibling=await ctx.newPage();
+          await sibling.goto(home);
+          await sibling.locator('#sky[data-mode]').waitFor();
+          await sibling.evaluate(()=>localStorage.setItem('street:best:normal:sample','30.68'));
+          await page.bringToFront();
+          await page.waitForFunction(()=>document.querySelector('#best').textContent.includes('30.68'));
+          await sibling.bringToFront();
+          await sibling.locator('#privacy').click();
+          await sibling.locator('#clear').click();
+          await page.bringToFront();
+          await page.waitForFunction(()=>!document.querySelector('#best').textContent);
+          assert.equal(await page.evaluate(()=>localStorage.getItem('street:best:normal:sample')),null);
+          await sibling.close();
+        }
         await page.locator('#sound').click()
         await page.locator('#level').selectOption('easy')
         await page.locator('#launch').click()

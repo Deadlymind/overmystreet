@@ -84,8 +84,10 @@ html:is(:lang(ru),:lang(uk)) #dataHeading{font-size:clamp(16px,calc(7vw - 6.5px)
   html:not(:lang(en)) #pilot #call svg{display:none}
   html:not(:lang(en)) #pilot #call{max-width:calc(100% - 158px)}
   html:not(:lang(en)) #pilot #pause{padding:0 8px}
-  html:not(:lang(en)) #preview h2{font-size:24px}
   html:not(:lang(en)) #stats{padding-inline:10px}
+}
+@media(max-width:440px){
+  html:not(:lang(en)) #preview h2{font-size:clamp(20px,6.25vw,24px)}
 }
 @media(max-height:700px) and (orientation:portrait){
   html:not(:lang(en)) #deck{margin-top:6px}

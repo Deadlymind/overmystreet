@@ -49,12 +49,21 @@ async function query(words,signal){
 export async function search(value,signal=new AbortController().signal){
   const words=value.trim().replace(/\s+/g,' ')
   if(!words)throw Error('empty')
-  const pair=words.match(/^(-?\d+(?:\.\d+)?)[,; ]\s*(-?\d+(?:\.\d+)?)$/)
+  // Semicolons and spaces allow decimal commas. A comma between the
+  // coordinates is unambiguous only when decimals use a point.
+  const digits='٠١٢٣٤٥٦٧٨٩۰۱۲۳۴۵۶۷۸۹०१२३४५६७८९০১২৩৪৫৬৭৮৯'
+  const numeric=words.normalize('NFKC').replace(/[٠-٩۰-۹०-९০-৯]/g,d=>digits.indexOf(d)%10)
+    .replace(/−/g,'-').replace(/٫/g,'.').replace(/،/g,',').replace(/؛/g,';')
+  const pair=numeric.match(/^([+-]?\d+(?:[.,]\d+)?)(?: *; *| )([+-]?\d+(?:[.,]\d+)?)$/)
+    ||numeric.match(/^([+-]?\d+(?:\.\d+)?) *, *([+-]?\d+(?:\.\d+)?)$/)
   if(pair){
-    const place={lat:+pair[1],lon:+pair[2],title:words}
+    const place={lat:Number(pair[1].replace(',','.')),lon:Number(pair[2].replace(',','.')),title:words}
     if(!valid(place))throw Error('range')
     return [place]
   }
+  // Never send an ambiguous or malformed coordinate pair to address search.
+  if(/\p{Nd}.*[.,;:/°\s].*\p{Nd}/u.test(numeric)&&/^[\p{Nd}\p{P}\p{S}\sNSEW]+$/iu.test(numeric))throw Error('range')
+  if(/\p{Nd}[.,]\p{Nd}+.*\p{Nd}[.,]\p{Nd}/u.test(numeric))throw Error('range')
   return navigator.locks ? navigator.locks.request('street-query',()=>query(words,signal)) : query(words,signal)
 }
 

@@ -140,6 +140,15 @@ async function design(modern){
         }else await click('pause')
         assert.equal(await readText('#outcome'),words.paused)
         await picture(lang,'paused')
+        if(width===320){
+          const fits=await p.locator('#outcome').evaluate(el=>{
+            el.style.fontSize=parseFloat(getComputedStyle(el).fontSize)*2+'px'
+            const visible=el.scrollWidth<=el.clientWidth+2&&document.documentElement.scrollWidth<=innerWidth
+            el.style.removeProperty('font-size')
+            return visible
+          })
+          assert(fits,look+' '+lang+' pause heading at 200%')
+        }
         const paused=await state()
         await click('share')
         const url=new URL(await p.locator('#link').inputValue())

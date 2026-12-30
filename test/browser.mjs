@@ -4,7 +4,9 @@ import {chromium,firefox,webkit} from 'playwright'
 import {regressions} from './repairs.mjs'
 import {checkWords} from './words.mjs'
 import {extras} from './extras.mjs'
+import {coordinateExamples,privacyAndType} from './privacy-and-type.mjs'
 
+await coordinateExamples()
 const tile=readFileSync(new URL('./houses.pbf',import.meta.url)).toString('base64')
 for(const engine of [chromium,firefox,webkit]){
   const browser=await engine.launch()
@@ -102,6 +104,15 @@ for(const engine of [chromium,firefox,webkit]){
     const reload=async()=>{await fixes.goto('http://127.0.0.1:4403/');await fixes.waitForSelector('#sky[data-mode]')}
     await reload()
     await regressions(code=>fixes.evaluate(code),reload,tile)
+    for(const [width,height] of [[320,568],[390,844]]){
+      const small=await browser.newPage({viewport:{width,height}})
+      small.on('pageerror',e=>errors.push(e.message))
+      await privacyAndType(code=>small.evaluate(code),async(path,lang)=>{
+        await small.goto('http://127.0.0.1:4403'+path)
+        await small.waitForFunction(lang=>document.documentElement.lang===lang&&!!document.querySelector('#sky[data-mode]'),lang)
+      })
+      await small.close()
+    }
     const features=await browser.newPage({viewport:{width:1440,height:900}})
     features.on('pageerror',e=>errors.push(e.message))
     const open=async href=>{await features.goto(href);await features.waitForSelector('#sky[data-mode]');await features.waitForTimeout(120)}

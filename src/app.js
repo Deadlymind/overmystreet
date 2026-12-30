@@ -41,7 +41,8 @@ function recordBest(){
   displayBest(flight.elapsed)
 }
 window.addEventListener('storage',e=>{
-  if(e.key===bestKey(place,level)||!e.key)displayBest()
+  if(e.key==='street:'+bestKey(place,level)||!e.key)displayBest()
+  if(e.newValue&&/^street:(q:|best:)/.test(e.key))changedSinceClear()
   if(e.key==='street:cleared'){
     cancel()
     $('#query').value=''
@@ -62,11 +63,21 @@ function recovery(message=''){
   $('#recover').hidden=!pending
   set('#recovery span',message)
 }
+// A search can save an answer even when the player never selects a town.
+// The old one-step undo and its confirmation belong to the previous data.
+function changedSinceClear(){
+  if(previous?.clear){
+    previous=null
+    $('#undoClear').hidden=true
+    $('#clear').disabled=false
+  }
+  set('#cleared','')
+}
 function remember(clear=false){
   previous={place,flight,town,mode,level,pending,clear}
   $('#restore').hidden=!!clear
   $('#undoClear').hidden=!clear
-  $('#clear').disabled=!!clear
+  $('#clear').disabled=!!clear&&clear.ok
   set('#cleared','')
   pending=null
   recovery()
@@ -195,6 +206,7 @@ function loop(now){
 }
 function launch(){
   if(mode==='running')return
+  changedSinceClear()
   cancel()
   if(pending||!['ready','paused'].includes(mode))remember()
   recovery()
@@ -395,6 +407,7 @@ function busy(value){
 }
 $('#places').onclose=()=>{cancel();busy(false); set('#status','')}
 async function choose(p,saved=null,cachedOnly=false,shared=false){
+  if(!cachedOnly)changedSinceClear()
   const id=cancel()
   busy(true)
   $('#recover').disabled=true
@@ -438,6 +451,7 @@ $('#search').onsubmit=async e=>{
   try{
     const results=await search($('#query').value,task.signal)
     if(id!==ticket)return
+    changedSinceClear()
     set('#status',results.length?'':w.noResults)
     for(const p of results)choice('#results',p)
   }catch(e){

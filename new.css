@@ -56,7 +56,7 @@ button:hover,button:active,.language:hover,[data-switch]:hover{background:var(--
 #preview{padding:0;margin:0;display:flex;flex-wrap:wrap;text-align:start;gap:6px;pointer-events:auto}
 #preview h2{font:750 32px/1.12 Shoulders,system-ui;text-shadow:none;letter-spacing:-.02em;margin:16px 0 0}
 #preview p{font-size:clamp(17px,1.5vw,21px);margin:20px 0;color:var(--dim);line-height:1.4;text-shadow:none;text-wrap:pretty}
-#preview button{border-radius:5px;box-shadow:none;font-size:19px;font-weight:650;flex:1;margin:0}
+#preview button{border-radius:5px;box-shadow:none;font-size:19px;font-weight:650;flex:1 1 auto;margin:0}
 .primary{background:var(--text);color:var(--night);border-color:var(--text)}
 .primary:hover{background:var(--hot);color:#1d1319;border-color:var(--hot)}
 #launch svg{fill:var(--hot)}
@@ -81,6 +81,7 @@ dialog::backdrop{background:#091119b8;backdrop-filter:none}
  #game{display:flex;flex-direction:column}
  #sky{min-height:clamp(235px,39svh,455px)}
  #sky:before{left:59%;width:16%;top:16%}
+ html[dir=rtl] #sky:before{left:26%;top:20%;width:14%}
  #game #sky:after{background:linear-gradient(#161524d6,transparent 34%,transparent 88%,#12142044)}
  #sky[data-mode=running]{min-height:min(78svh,calc(100dvh - 25px))}
  #stats{padding:11px 14px}
