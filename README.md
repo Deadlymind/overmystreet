@@ -41,3 +41,5 @@ Real addresses and external services, a physical phone or controller, battery us
 ## Code
 
 Plain JavaScript modules. Map geometry and tile loading adapted from Down My Street. The renderer uses a software depth buffer. [Earcut 3.3.0](https://github.com/mapbox/earcut) triangulates roof polygons, including holes. Its ISC licence is included in `vendor/`. The interface copy lives in `src/en.js`.
+
+The English catalogue supplies controls, messages, accessible labels, picture text, the trial and the 404 page. Open `/?lang=qps` for the bracket test. The browser check also compares static English labels against the catalogue.

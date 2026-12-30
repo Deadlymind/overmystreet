@@ -1,4 +1,4 @@
-import {en} from './en.js'
+import {w,seconds,metres,loading,recap,bestTime,energyValue} from './words.js'
 import {sampleTown} from './example.js'
 import {scene} from './scene.js'
 import {renderer} from './render.js'
@@ -13,7 +13,7 @@ import {mountFrame,shareURL} from './frame.js'
 import {savePicture,download} from './picture.js'
 import {onRoof} from './map/town.js'
 
-document.getElementById('first').outerHTML=en.main
+
 const $=selector=>document.querySelector(selector)
 const canvas=$('#world'), draw=renderer(canvas)
 const media=matchMedia('(prefers-reduced-motion: reduce)')
@@ -22,7 +22,7 @@ let town,batches,place,flight,mode='ready',request=0,last=0,drag=null,buttonTurn
 let ticket=0,feedback='',expires=0
 const held=new Set()
 const stage=$('#sky')
-$('#credits').innerHTML=$('.credit').innerHTML=en.credit
+
 const set=(selector,text)=>{const el=$(selector); if(el.textContent!==text)el.textContent=text}
 const press=(id,value)=>$(id).setAttribute('aria-pressed',String(value))
 press('#calm',calm)
@@ -31,12 +31,12 @@ const stateKey='flight'
 let pending=null, previous, task
 let level='normal',lastPad={},incoming
 function displayBest(time=read(bestKey(place,level))){
-  set('#best',Number.isFinite(time)&&time>0&&time<=durations[level]+.04?en.bestTime(time.toFixed(2)):'')
+  set('#best',Number.isFinite(time)&&time>0&&time<=durations[level]+.04?bestTime(time):'')
 }
 function recordBest(){
   const key=bestKey(place,level), score=read(key)
   if(Number.isFinite(score)&&score>0&&score<=flight.elapsed)return
-  if(!save(key,flight.elapsed))set('#storage',en.storeError)
+  if(!save(key,flight.elapsed))set('#storage',w.storeError)
   displayBest(flight.elapsed)
 }
 window.addEventListener('storage',e=>{
@@ -78,9 +78,9 @@ async function undo(){
   $('#restore').hidden=$('#undoClear').hidden=true
   pending=saved.pending
   setup(saved.town,saved.place,saved.flight,saved.mode,saved.level)
-  if(pending)recovery(en.expired)
+  if(pending)recovery(w.expired)
   if(saved.clear){
-    set('#cleared',await saved.clear.undo()?en.undone:en.storeError)
+    set('#cleared',await saved.clear.undo()?w.undone:w.storeError)
     displayBest()
     $('#clear').disabled=false
     $('#clear').focus()
@@ -93,7 +93,7 @@ function current(){
 }
 function snapshot(){
   const data=pending||(mode==='ready'&&!place&&level==='normal'?null:current())
-  if(!save(stateKey,data,'sessionStorage'))set('#storage',en.storeError)
+  if(!save(stateKey,data,'sessionStorage'))set('#storage',w.storeError)
 }
 function paint(){
   const f=flight
@@ -101,12 +101,12 @@ function paint(){
   draw(batches,f,mode==='running')
   const angle=wrap(bearing(f,f.target)-f.yaw)
   $('#needle').style.transform='rotate('+angle+'rad)'
-  $('#compass').setAttribute('aria-label',en.home+' · '+(Math.abs(angle)<.06?en.align:angle>0?en.right:en.left))
-  set('#timer',en.seconds(Math.max(0,Math.ceil(durations[level]-f.elapsed))))
-  set('#range',en.metres(Math.round(dist(f,f.target))))
+  $('#compass').setAttribute('aria-label',Math.abs(angle)<.06?w.compassAhead:angle>0?w.compassRight:w.compassLeft)
+  set('#timer',seconds(Math.max(0,Math.ceil(durations[level]-f.elapsed))))
+  set('#range',metres(Math.round(dist(f,f.target))))
   $('#bar div').style.width=f.energy+'%'
-  $('#bar').setAttribute('aria-label',Math.round(f.energy)+'%')
-  const label=dist(f,f.target)<45?en.goHome:town.streetOf(f.x,f.z,28)
+  $('#bar').setAttribute('aria-label',energyValue(f.energy))
+  const label=dist(f,f.target)<45?w.goHome:town.streetOf(f.x,f.z,28)
   set('#sky-label',mode==='running'?label:'')
   set('#message',mode==='running'&&f.elapsed<expires?feedback:'')
 }
@@ -129,9 +129,9 @@ function switchMode(status){
   $('#pilot').hidden=!running
   $('#preview').hidden=running
   $('#reset').hidden=!paused
-  set('#outcome',en.outcomes[mode]||'')
-  set('#goal',mode==='ready'?en.go:en.recap(flight))
-  set('#launch span',paused?en.resume:mode==='ready'?en.start:en.restart)
+  set('#outcome',w[mode]||'')
+  set('#goal',mode==='ready'?w.go:recap(flight))
+  set('#launch span',paused?w.resume:mode==='ready'?w.start:w.restart)
   cancelAnimationFrame(request)
   if(running){
     lastPad=controller()
@@ -148,9 +148,9 @@ function setup(map,location,saved,status,selected=level){
   batches=scene(map)
   flight=saved||night(town)
   feedback=''
-  set('#town',location ? (town.streetOf(town.home.x,town.home.z)||location.title.split(',')[0]) : en.sample)
-  set('#source',location?en.mapped:en.auto)
-  $('#town').title=location?.title||en.sample
+  set('#town',location ? (town.streetOf(town.home.x,town.home.z)||location.title.split(',')[0]) : w.sample)
+  set('#source',location?w.mapped:w.auto)
+  $('#town').title=location?.title||w.sample
   displayBest()
   switchMode(status||(saved?'paused':'ready'))
 }
@@ -173,7 +173,7 @@ function loop(now){
     step(town,flight,input,dt)
     delta-=dt
   }
-  if(caught!==flight.caught){signal('moth'); notice(en.success)}
+  if(caught!==flight.caught){signal('moth'); notice(w.success)}
   if(flight.status!=='flying'){
     if(flight.status==='home')recordBest()
     signal(flight.status)
@@ -211,7 +211,7 @@ function pause(){
 function echo(){
   if(mode!=='running')return
   if(call(flight))signal('echo')
-  else if(flight.energy<COST)notice(en.wait)
+  else if(flight.energy<COST)notice(w.wait)
 }
 
 $('#launch').onclick=launch
@@ -228,13 +228,13 @@ $('#call').onclick=echo
 $('#sound').onclick=()=>{
   audible=!audible
   sound(audible)
-  if(!save('sound',audible))set('#storage',en.storeError)
+  if(!save('sound',audible))set('#storage',w.storeError)
   press('#sound',audible)
   if(audible)signal('echo')
 }
 function setCalm(value){
   calm=value
-  if(!save('calm',calm))set('#storage',en.storeError)
+  if(!save('calm',calm))set('#storage',w.storeError)
   press('#calm',calm)
   paint()
 }
@@ -255,7 +255,7 @@ window.addEventListener('keydown',e=>{
 })
 window.addEventListener('keyup',e=>held.delete(e.code))
 window.addEventListener('blur',pause)
-window.addEventListener('pagehide',()=>{pause();snapshot()})
+window.addEventListener('pagehide',pause)
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()})
 new ResizeObserver(()=>{if(town)paint()}).observe(canvas)
 
@@ -299,7 +299,7 @@ for(const [id,name] of [['#help','#guide'],['#change','#places'],['#privacy','#d
     if(name==='#places')$('#query').focus()
     if(name==='#backup')set('#backupStatus','')
     if(name==='#send'){
-      set('#disclose',place?en.realLink:en.exampleLink)
+      set('#disclose',place?w.realLink:w.exampleLink)
       set('#copied','')
       $('#link').value=shareURL(streetHash(place,level))
     }
@@ -308,27 +308,27 @@ for(const [id,name] of [['#help','#guide'],['#change','#places'],['#privacy','#d
 $('#copy').onclick=async()=>{
   try{
     await navigator.clipboard.writeText($('#link').value)
-    set('#copied',en.copied)
+    set('#copied',w.copied)
   }catch{
     $('#link').select()
-    set('#copied',en.manual)
+    set('#copied',w.manual)
   }
 }
 $('#photo').onclick=async()=>{
   pause()
   $('#photo').disabled=true
   try{
-    await savePicture(canvas,{title:en.title,caption:mode==='ready'?en.go:en.recap(flight),credit:place?en.photoCredit:''})
-    set('#fileStatus',en.savedFile)
-  }catch{set('#fileStatus',en.photoError)}
+    await savePicture(canvas,{title:w.title,caption:mode==='ready'?w.go:recap(flight),credit:place?w.photoCredit:''})
+    set('#fileStatus',w.savedFile)
+  }catch{set('#fileStatus',w.photoError)}
   finally{$('#photo').disabled=false}
 }
 $('#saveFlight').onclick=()=>{
   try{
     const text=JSON.stringify({version:1,record:pending||current()})
     download(new Blob([text],{type:'application/json'}),'over-my-street.json')
-    set('#backupStatus',en.savedFile)
-  }catch{set('#backupStatus',en.fileError)}
+    set('#backupStatus',w.savedFile)
+  }catch{set('#backupStatus',w.fileError)}
 }
 $('#loadFlight').onchange=async e=>{
   const file=e.target.files[0]
@@ -341,11 +341,11 @@ $('#loadFlight').onchange=async e=>{
     if(!$('#backup').open)return
     $('#backup').close()
     receive(record)
-  }catch{set('#backupStatus',en.fileError)}
+  }catch{set('#backupStatus',w.fileError)}
 }
 function receive(record){
   incoming=record
-  set('#sharedTown',record.place?.title||en.sample)
+  set('#sharedTown',record.place?.title||w.sample)
   set('#opening','')
   $('#shareWarning').hidden=!record.place
   show($('#receive'))
@@ -360,10 +360,10 @@ $('#accept').onclick=()=>{
 }
 $('#receive').onclose=()=>{cancel();incoming=null}
 function readLink(){
-  if(!location.hash)return
+  if(!location.hash||location.hash==='#game')return
   const info=decodeStreet(location.hash)
   history.replaceState(history.state,'',location.pathname+location.search)
-  if(!info){recovery(en.invalidLink);return}
+  if(!info){recovery(w.invalidLink);return}
   if(!info.place&&!place&&!pending&&mode==='ready'){
     level=info.level
     switchMode('ready')
@@ -382,10 +382,10 @@ async function choose(p,saved=null,cachedOnly=false,shared=false){
   $('#accept').disabled=true
   const report=message=>shared?set('#opening',message):saved?recovery(message):set('#status',message)
   try{
-    const map=await loadTown(p,(i,total)=>{if(id===ticket&&!cachedOnly)report(en.loading(i,total))},cachedOnly,task.signal)
+    const map=await loadTown(p,(i,total)=>{if(id===ticket&&!cachedOnly)report(loading(i,total))},cachedOnly,task.signal)
     if(id!==ticket)return
-    if(!map.home){report(en.noRoof);return}
-    if(saved?.flight&&dist(onRoof(map.home),saved.flight.target)>.5){report(en.mapChanged);return}
+    if(!map.home){report(w.noRoof);return}
+    if(saved?.flight&&dist(onRoof(map.home),saved.flight.target)>.5){report(w.mapChanged);return}
     if(!saved||shared)remember()
     pending=null
     recovery()
@@ -393,7 +393,7 @@ async function choose(p,saved=null,cachedOnly=false,shared=false){
     $('#places').close()
     $('#receive').close()
   }catch{
-    if(id===ticket)report(cachedOnly?en.expired:en.mapError)
+    if(id===ticket)report(cachedOnly?w.expired:w.mapError)
   }finally{
     if(id===ticket){busy(false);$('#recover').disabled=$('#accept').disabled=false}
   }
@@ -404,20 +404,20 @@ function choice(el,p){
   btn.onclick=()=>choose(p)
   $(el).append(btn)
 }
-for(const p of en.spots)choice('#presets',p)
+for(const [lat,lon,title] of [[47.5622,13.6493,w.hallstatt],[35.6595,139.7005,w.tokyo],[52.5219,13.4132,w.berlin]])choice('#presets',{lat,lon,title})
 $('#search').onsubmit=async e=>{
   e.preventDefault()
   $('#results').replaceChildren()
   const id=cancel()
-  set('#status',en.searching)
+  set('#status',w.searching)
   busy(true)
   try{
     const results=await search($('#query').value,task.signal)
     if(id!==ticket)return
-    set('#status',results.length?'':en.noResults)
+    set('#status',results.length?'':w.noResults)
     for(const p of results)choice('#results',p)
   }catch(e){
-    if(id===ticket)set('#status',['empty','disabled','range'].includes(e.message)?en[e.message]:en.service)
+    if(id===ticket)set('#status',['empty','disabled','range'].includes(e.message)?w[e.message]:w.service)
   }finally{
     if(id===ticket)busy(false)
   }
@@ -434,7 +434,7 @@ $('#clear').onclick=async()=>{
   setup(sampleTown(),null,null,'ready','normal')
   $('#link').value=''
   incoming=null
-  set('#cleared',removed.ok?en.erased:en.storeError)
+  set('#cleared',removed.ok?w.erased:w.storeError)
   $('#undoClear').focus()
 }
 const saved=read(stateKey,'sessionStorage')
@@ -442,7 +442,9 @@ if(usable(saved)&&saved.place)pending=saved
 const local=usable(saved)&&!pending?saved:null
 setup(sampleTown(),null,local?.flight,local?.mode,local?.level)
 if(pending)choose(pending.place,pending,true)
-else if(saved&&!usable(saved))recovery(en.damaged)
+else if(saved&&!usable(saved))recovery(w.damaged)
 $('#recover').onclick=()=>{if(pending)choose(pending.place,pending)}
 readLink()
-mountFrame(en,{pending:()=>mode==='running'||!!$('dialog[open]')})
+$('.still').hidden=true
+$('#launch').disabled=false
+mountFrame(w,{pending:()=>mode==='running'||!!$('dialog[open]')})

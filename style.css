@@ -197,3 +197,6 @@ dialog{overflow-wrap:anywhere}
  #sky[data-mode="running"]{overflow-y:auto}
 }
 
+.skip{position:absolute;top:0;inset-inline-start:0;transform:translateY(-140%);display:flex;min-height:44px;min-width:44px;align-items:center;padding:8px;background:var(--night);z-index:20}
+.skip:focus{transform:none}
+noscript{display:block;padding:1rem}

@@ -1,7 +1,7 @@
-const prefix='street-shell-',cacheName=prefix+'4'
+const prefix='street-shell-',cacheName=prefix+'5'
 const files=['/trial.html','/style.css','/icon.svg','/sky.svg','/moon.svg','/vendor/earcut.js',
   '/flight.webp','/app.webmanifest','/icon-180.png','/icon-192.png','/icon-512.png',
-  ...['app','audio','echo','en','example','flight','frame','journey','night','picture','render','resume','scene','trial',
+  ...['app','audio','echo','en','example','flight','frame','journey','night','picture','render','resume','scene','trial','words',
       'map/search','map/tiles','map/town','map/shape'].map(path=>'/src/'+path+'.js')]
 // 'cacheName', 'prefix' and 'files' are defined in sw.js. Cache one
 // complete shell before activation, never use cookies to populate it.

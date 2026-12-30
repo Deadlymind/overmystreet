@@ -4,9 +4,7 @@ import {scene} from './scene.js'
 import {renderer} from './render.js'
 
 const canvas=document.querySelector('canvas'), button=document.querySelector('button'), clock=document.querySelector('output')
-import {en} from './en.js'
-document.querySelector('header').innerHTML=en.trialCopy
-button.textContent=en.trialButton
+import {seconds} from './words.js'
 const town=sampleTown(), batches=scene(town,true), draw=renderer(canvas)
 let f=start(town,0,true),last,playing=false,drag=null
 const held=new Set()
@@ -30,10 +28,9 @@ function loop(t){
   if(dist(f,f.target)>408)turn=wrap(bearing(f,f.target)-f.yaw)
   advance(town,f,{turn,lift:drag?.lift??(held.has('ArrowUp')-held.has('ArrowDown')),fast:held.has('Shift')},dt)
   draw(batches,f)
-  clock.textContent=Math.max(0,Math.ceil(60-f.elapsed))+' s'
+  clock.textContent=seconds(Math.max(0,Math.ceil(60-f.elapsed)))
   if(f.status==='flying')requestAnimationFrame(loop)
   else {playing=false; button.hidden=false}
 }
 window.onresize=()=>{if(!playing)draw(batches,f)}
 window.onresize()
-
