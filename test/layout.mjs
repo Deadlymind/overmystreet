@@ -30,3 +30,20 @@ export async function inspectLayout(){
   }
   return {problems,lang:root.lang,dir:root.dir}
 }
+
+// Text can spill past its flex item without the adjacent boxes overlapping.
+export async function townLabelGap(){
+  await document.fonts.ready
+  const sizes=Array.from(document.querySelectorAll('#tray,#tray *'),el=>[el,parseFloat(getComputedStyle(el).fontSize)])
+  for(const [el,size] of sizes)el.style.fontSize=size*2+'px'
+  try{
+    const range=document.createRange()
+    range.selectNodeContents(document.querySelector('#source'))
+    const button=document.querySelector('#change').getBoundingClientRect()
+    return Math.min(...Array.from(range.getClientRects(),line=>Math.max(
+      button.left-line.right,line.left-button.right,button.top-line.bottom,line.top-button.bottom
+    )))
+  }finally{
+    for(const [el] of sizes)el.style.removeProperty('font-size')
+  }
+}

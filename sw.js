@@ -1,4 +1,4 @@
-const prefix='street-shell-',cacheName=prefix+'11'
+const prefix='street-shell-',cacheName=prefix+'12'
 const files=['/locale.css','/language-start.js','/new.css','/new-flight.webp','/src/new/dusk.js','/fonts/outfit.woff2','/fonts/big-shoulders.woff2','/twilight.svg','/dusk.svg','/ember.svg',
   '/trial.html','/src/standalone.js','/style.css','/icon.svg','/sky.svg','/moon.svg','/vendor/earcut.js',
   '/flight.webp','/app.webmanifest','/icon-180.png','/icon-192.png','/icon-512.png',

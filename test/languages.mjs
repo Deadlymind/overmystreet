@@ -4,7 +4,7 @@ import {readFile} from 'node:fs/promises'
 import assert from 'node:assert/strict'
 import {languages,loadPack} from '../tools/packs.mjs'
 import {installPilot} from './pilot.mjs'
-import {inspectLayout} from './layout.mjs'
+import {inspectLayout,townLabelGap} from './layout.mjs'
 
 const host='https://overmystreet.deadlymind.com/'
 const journeys=new Set(['ar','ja','ru','de','hi'])
@@ -96,6 +96,10 @@ async function design(modern){
         assert.equal(await readText('#level option[value=normal]'),words.normal)
         assert.deepEqual(await p.locator('a[data-text=creditOSM]').allTextContents(),[words.creditOSM,words.creditOSM])
         await picture(lang,'start')
+        if(width===390){
+          const gap=await p.evaluate(townLabelGap)
+          assert(gap>=2,look+' '+lang+' town label gap at 200%: '+gap)
+        }
         for(const [button,id] of [['help','guide'],['privacy','data'],['change','places']]){
           await click(button)
           if(id==='places'){
