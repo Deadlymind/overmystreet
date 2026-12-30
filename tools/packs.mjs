@@ -25,7 +25,10 @@ export async function loadPack(lang){
  compare(English,pack.words,lang);
  // Proper names and shared terms such as German "Pause" are deliberate.
  const unchanged=new Set(['title','sample','missing','hallstatt','tokyo','berlin','creditMap','creditTiles','github','loadout','english','metres','seconds']);
- if(['id','ko','vi','ja','zh'].includes(lang))unchanged.add('creditOSM').add('photoCredit');
+ const {creditOSM,photoCredit}=pack.words;
+ assert(creditOSM.includes('©')&&creditOSM.includes('OpenStreetMap'),lang+' missing map attribution');
+ assert(!/\bcontributors\b/i.test(creditOSM),lang+' English map credit');
+ assert.equal(photoCredit,'OpenFreeMap · OpenMapTiles · '+creditOSM,lang+' inconsistent saved picture credit');
  if(['de','fr'].includes(lang))unchanged.add('pause');
  if(['it','nl'].includes(lang))unchanged.add('privacy');
  for(const [key,text] of Object.entries(pack.words)){

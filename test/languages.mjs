@@ -93,6 +93,8 @@ async function design(modern){
         assert.equal(await p.locator('meta[name=description]').getAttribute('content'),words.description)
         assert.equal(await p.locator('#left').getAttribute('aria-label'),words.left)
         assert.equal(await readText('#launch span'),words.start)
+        assert.equal(await readText('#level option[value=normal]'),words.normal)
+        assert.deepEqual(await p.locator('a[data-text=creditOSM]').allTextContents(),[words.creditOSM,words.creditOSM])
         await picture(lang,'start')
         for(const [button,id] of [['help','guide'],['privacy','data'],['change','places']]){
           await click(button)
@@ -154,7 +156,15 @@ async function design(modern){
         await click('reset')
         assert.equal(await mode(),'ready')
         await click('file')
-        await p.locator('#loadFlight').setInputFiles({name:'flight.json',mimeType:'application/json',buffer:bytes})
+        const restore=buffer=>p.locator('#loadFlight').setInputFiles({name:'flight.json',mimeType:'application/json',buffer})
+        if(lang==='uk'&&width===390){
+          // Pad a real save with legal JSON whitespace to isolate the size limit.
+          const padded=Buffer.alloc(100000,32)
+          bytes.copy(padded)
+          await restore(padded)
+          assert.equal(await readText('#backupStatus'),words.fileError)
+          await restore(padded.subarray(0,99999))
+        }else await restore(bytes)
         await p.locator('#receive').waitFor()
         await picture(lang,'receive')
         await click('accept')
