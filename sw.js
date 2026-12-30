@@ -1,6 +1,6 @@
-const name='street-shell-2'
+const name='street-shell-3'
 const files=['/','/index.html','/404.html','/trial.html','/style.css','/icon.svg','/sky.svg','/moon.svg','/vendor/earcut.js',
-  ...['app','audio','echo','en','example','flight','night','render','scene','trial','map/search','map/tiles','map/town','map/shape'].map(path=>'/src/'+path+'.js')]
+  '/flight.webp',...['app','audio','echo','en','example','flight','night','render','resume','scene','trial','map/search','map/tiles','map/town','map/shape'].map(path=>'/src/'+path+'.js')]
 self.addEventListener('install',e=>e.waitUntil((async()=>{
   const cache=await caches.open(name)
   await cache.addAll(files.map(path=>new Request(path,{cache:'reload'})))

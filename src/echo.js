@@ -5,6 +5,9 @@ export const SPEED=62
 export const DURATION=2.05
 export const REACH=145
 export const COST=12
+// Above a tower, spread each pulse faster so there is time to see the street
+// below. Both the lights on the buildings and the moths use the same front.
+export const echoSpeed=p=>SPEED+clamp(p.y-40,0,120)
 
 export function pulse(f,when=f.elapsed){
   f.calls.push({x:f.x,y:f.y,z:f.z,t:when})
@@ -21,7 +24,7 @@ export function light(f,x,y,z){
   let power=0
   for(const p of f.calls){
     const d=Math.sqrt((p.x-x)**2+(p.y-y)**2+(p.z-z)**2)
-    const age=f.elapsed-p.t-d/SPEED
+    const age=f.elapsed-p.t-d/echoSpeed(p)
     if(d>REACH||age<0||age>DURATION)continue
     power=Math.max(power,(1-age/DURATION)**.76*(1-d/195)*(age<.1?1.6:1))
   }

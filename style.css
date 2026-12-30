@@ -140,4 +140,44 @@ input{min-width:0;flex:1;padding:.7rem;background:var(--night);border:1px solid 
  #preview button,#pilot button{height:45px}
 }
 @media(prefers-reduced-motion:reduce){button:active{transform:none}}
+.still{position:absolute;width:100%;height:100%;object-fit:cover}
+header,nav,#tray,#search>div,#pilot{flex-wrap:wrap}
+header{padding-block:8px}
+nav{margin-inline-start:auto}
+h1,nav,#where,button,a,dialog p,dialog label{max-width:100%;overflow-wrap:anywhere}
+#sound,#help,#calm,footer button,footer a,dialog a,#missing a{min-width:44px;min-height:44px}
+#calm{width:auto}
+#town,#change{white-space:normal;overflow-wrap:anywhere}
+#where{flex:1 1 116px}
+#change{margin-inline-start:auto}
+#search input{flex-basis:120px;min-height:44px}
+footer a,dialog a,#missing a{display:inline-flex;align-items:center}
+#credits,.credit{display:flex;gap:0 .5em;flex-wrap:wrap;align-items:center}
+#restore{text-align:center;padding-top:8px}
+#storage:not(:empty),#recovery{padding:12px;color:var(--sun)}
+#sky{display:flex;flex-direction:column;justify-content:space-between;min-height:clamp(395px,calc(100svh - 290px),620px);height:auto}
+#stats,#pilot,#preview{position:relative;inset:auto}
+#stats{padding:18px 16px;grid-template-columns:repeat(3,minmax(0,1fr));overflow-wrap:anywhere}
+#preview,#pilot{padding:4px 10px 22px;margin-top:155px}
+#preview{display:flex;flex-wrap:wrap;justify-content:center;gap:6px}
+#preview p,#preview h2{width:100%}
+#preview p{margin-block:0 10px}
+#preview h2:empty{display:none}
+#preview button,#pilot button{min-height:56px;height:auto}
+#pilot button{min-width:44px}
+#left,#right,#pause{padding:0 11px}
+#preview p,#outcome{text-shadow:0 1px 4px #050512,0 1px 12px #050512}
+#sky-label{max-height:3em;overflow:hidden;overflow-wrap:anywhere}
+#bar{max-width:100%}
+[data-close]{padding:0;width:44px;height:44px}
+@media(max-width:650px){
+ #sky{min-height:clamp(405px,calc(100svh - 260px),680px)}
+}
+@media(max-height:510px) and (orientation:landscape){
+ #sky{min-height:calc(100svh - 66px)}
+ #preview,#pilot{margin-top:40px;padding-bottom:12px}
+ #preview button,#pilot button{min-height:45px}
+ #stats{padding-block:10px}
+ #sky[data-mode="running"]{overflow-y:auto}
+}
 

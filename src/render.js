@@ -7,8 +7,11 @@ export function renderer(canvas){
   const ctx=canvas.getContext('2d')
   let image,pixels,depth
   const X=[0,0,0],Y=[0,0,0],D=[0,0,0]
-  return (batches,f)=>{
-    const ratio=Math.min(devicePixelRatio,1130/Math.max(canvas.clientWidth,canvas.clientHeight))
+  let budget=145000
+  return (batches,f,moving=false)=>{
+    const begun=performance.now()
+    const maxRatio=moving ? Math.sqrt(budget/(canvas.clientWidth*canvas.clientHeight)) : 2
+    const ratio=Math.min(devicePixelRatio,maxRatio,1130/Math.max(canvas.clientWidth,canvas.clientHeight))
     const w=Math.round(canvas.clientWidth*ratio),h=Math.round(canvas.clientHeight*ratio)
     if(!w||!h)return
     if(!image||image.width!==w||image.height!==h){
@@ -17,7 +20,9 @@ export function renderer(canvas){
       pixels=new Uint32Array(image.data.buffer)
       depth=new Float32Array(w*h)
     }
-    const s=Math.sin(f.yaw),c=Math.cos(f.yaw), pitch=.22,C=Math.cos(pitch),S=Math.sin(pitch)
+    // At the height of a tower the street is far below the usual field of view.
+    const pitch=.22+Math.max(0,Math.min(.46,(f.y-35)/300))
+    const s=Math.sin(f.yaw),c=Math.cos(f.yaw),C=Math.cos(pitch),S=Math.sin(pitch)
     const x=f.x-s*6,y=f.y+3,z=f.z+c*6
     const focal=Math.min(w*.91,h*.9)
     pixels.fill(0)
@@ -32,8 +37,8 @@ export function renderer(canvas){
           X[k]=w*.5+(a*c+d*s)*focal/t
           Y[k]=h*.5-(b*C+p*S)*focal/t
         }
-        const left=Math.max(0,Math.ceil(Math.min(...X))),right=Math.min(w-1,Math.max(...X))
-        const top=Math.max(0,Math.ceil(Math.min(...Y))),bottom=Math.min(h-1,Math.max(...Y))
+        const left=Math.max(0,Math.ceil(Math.min(X[0],X[1],X[2]))),right=Math.min(w-1,Math.max(X[0],X[1],X[2]))
+        const top=Math.max(0,Math.ceil(Math.min(Y[0],Y[1],Y[2]))),bottom=Math.min(h-1,Math.max(Y[0],Y[1],Y[2]))
         if(left>right||top>bottom)continue
         const dx=X[1]-X[0],dy=Y[1]-Y[0],ex=X[2]-X[0],ey=Y[2]-Y[0],det=dx*ey-ex*dy
         if(!det)continue
@@ -59,6 +64,8 @@ export function renderer(canvas){
       stats.calls+=wildlife(ctx,f,camera,depth)
       stats.calls+=bat(ctx,f,camera)
     }
+    // Preserve full resolution in stills. Reduce work when raster time is high.
+    if(moving&&performance.now()-begun>33&&budget>61000)budget=Math.max(61000,budget*.75)
     return stats
   }
 }

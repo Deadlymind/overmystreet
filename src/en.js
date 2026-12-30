@@ -27,6 +27,10 @@ export const en={
   noRoof:'No mapped roof nearby. Choose a street closer to houses.',
   mapError:'The map did not load. Try the example or another place.',
   erased:'Saved places and map tiles cleared.',
+  damaged:'This flight is incomplete. Start a new flight to replace it.',
+  expired:'Your paused flight needs its map. Reloading requests nearby tiles from OpenFreeMap.',
+  retry:'Reload map',restored:'Your flight is back.',undo:'Undo',undone:'Saved places restored.',
+  storeError:'Storage is unavailable or full. Changes may not survive a reload.',
   success:'Moth caught', wait:'Rest to recharge', align:'Straight ahead',
   left:'Turn left', right:'Turn right',home:'Home', level:'Energy', sound:'Sound',
   street:'Street',roof:'Roof',goHome:'Fly over the bright roof.',
@@ -49,6 +53,8 @@ export const en={
       </nav>
     </header>
     <main>
+      <div id="recovery" role="status" hidden><span></span> <button id="recover" hidden>Reload map</button></div>
+      <p id="storage" role="status"></p>
       <section id="sky" aria-label="Flight">
         <canvas id="world" aria-label="Your bat looks out over the town"></canvas>
         <div id="stats">
@@ -78,6 +84,7 @@ export const en={
         </div>
         <button id="change">Change town <span>↗</span></button>
       </section>
+      <div id="restore" hidden><button id="undo">Undo</button></div>
       <p id="tips">Drag to steer or use <kbd>←</kbd> <kbd>→</kbd> <em>·</em> <kbd>Space</kbd> to call <em>·</em> Catch moths for energy</p>
     </main>
     <footer>
@@ -115,8 +122,9 @@ export const en={
       <h2>Privacy</h2>
       <p>Play the example entirely on this device. No tracking, account or location permission.</p>
       <p>Search sends your words to OpenStreetMap’s Nominatim. Use a nearby public landmark or type coordinates to skip this. Choosing a real place sends map tile numbers to OpenFreeMap. Both services can see your IP address.</p>
-      <p>Search results, preferences and map tiles are saved in this browser. The current flight stays in this tab. Clearing saved places also resets your flight.</p>
+      <p>Search results, preferences and map tiles are saved in this browser. The current flight stays in this tab. Clearing saved places resets your flight. Undo is available here until you leave or make another change.</p>
       <button id="clear">Clear saved places</button>
+      <button id="undoClear" hidden>Undo</button>
       <p id="cleared" role="status"></p>
     </dialog>`
 }

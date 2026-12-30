@@ -1,4 +1,4 @@
-import {SPEED,DURATION,REACH,light} from './echo.js'
+import {echoSpeed,DURATION,REACH,light} from './echo.js'
 
 const ink=0xff180b0a
 // Reconstruct visible world positions from inverse depth. The wave sweeps over
@@ -6,6 +6,7 @@ const ink=0xff180b0a
 export function illuminate(pixels,depth,f,camera) {
   const {w,h,x,y,z,c,s,C,S,focal}=camera
   const calls=f.calls, t=f.elapsed
+  const speeds=calls.map(echoSpeed)
   for(let r=0;r<h;r++){
     const v=(h*.5-r)/focal, vy=v*C-S, forward=C+v*S
     for(let q=0,o=r*w;q<w;q++,o++){
@@ -22,7 +23,7 @@ export function illuminate(pixels,depth,f,camera) {
       for(let k=calls.length-1;k>=0;k--){
         const p=calls[k],dx=X-p.x,dy=Y-p.y,dz=Z-p.z
         const d=Math.sqrt(dx*dx+dy*dy+dz*dz)
-        const age=t-p.t-d/SPEED
+        const age=t-p.t-d/speeds[k]
         if(d>REACH || age<0 || age>DURATION)continue
         echo=Math.max(echo,(1-age/DURATION)*(1-d/180))
         if(age<.22)glow=Math.max(glow,(1-age/.22)*(1-d/180))

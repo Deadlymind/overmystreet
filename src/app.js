@@ -7,8 +7,9 @@ import {bearing,dist,wrap,clamp} from './flight.js'
 import {signal,sound} from './audio.js'
 import {loadTown} from './map/town.js'
 import {search,save,read,forget} from './map/search.js'
+import {usable} from './resume.js'
 
-document.body.insertAdjacentHTML('afterbegin',en.main)
+document.getElementById('first').outerHTML=en.main
 const $=selector=>document.querySelector(selector)
 const canvas=$('#world'), draw=renderer(canvas)
 const media=matchMedia('(prefers-reduced-motion: reduce)')
@@ -23,13 +24,46 @@ const press=(id,value)=>$(id).setAttribute('aria-pressed',String(value))
 press('#calm',calm)
 press('#sound',audible)
 const stateKey='flight'
+let pending=null, previous, task
+const cancel=()=>{
+  task?.abort()
+  task=new AbortController()
+  return ++ticket
+}
+function recovery(message=''){
+  $('#recovery').hidden=!message
+  $('#recover').hidden=!pending
+  set('#recovery span',message)
+}
+function remember(clear=false){
+  previous={place,flight,town,mode,pending,clear}
+  $('#restore').hidden=clear
+  $('#undoClear').hidden=!clear
+  set('#cleared','')
+  pending=null
+  recovery()
+}
+async function undo(){
+  const saved=previous
+  if(!saved)return
+  previous=null
+  cancel()
+  $('#restore').hidden=$('#undoClear').hidden=true
+  pending=saved.pending
+  setup(saved.town,saved.place,saved.flight,saved.mode)
+  if(pending)recovery(en.expired)
+  if(saved.clear)set('#cleared',await saved.clear.undo()?en.undone:en.storeError)
+  else $('#launch').focus()
+}
+$('#undoClear').onclick=$('#undo').onclick=undo
 function snapshot(){
-  save(stateKey,mode==='running'||mode==='paused'?{place,flight}:null,'sessionStorage')
+  const data=pending||(mode==='running'||mode==='paused'?{place,flight}:null)
+  if(!save(stateKey,data,'sessionStorage'))set('#storage',en.storeError)
 }
 function paint(){
   const f=flight
   f.calm=calm
-  draw(batches,f)
+  draw(batches,f,mode==='running')
   const angle=wrap(bearing(f,f.target)-f.yaw)
   $('#needle').style.transform='rotate('+angle+'rad)'
   $('#compass').setAttribute('aria-label',en.home+' · '+(Math.abs(angle)<.06?en.align:angle>0?en.right:en.left))
@@ -66,7 +100,7 @@ function switchMode(status){
   paint()
   snapshot()
 }
-function setup(map,location,saved){
+function setup(map,location,saved,status){
   town=map
   place=location
   batches=scene(map)
@@ -75,7 +109,7 @@ function setup(map,location,saved){
   set('#town',location ? (town.streetOf(town.home.x,town.home.z)||location.title.split(',')[0]) : en.sample)
   set('#source',location?en.mapped:en.auto)
   $('#town').title=location?.title||en.sample
-  switchMode(saved?'paused':'ready')
+  switchMode(status||(saved?'paused':'ready'))
 }
 function loop(now){
   if(mode!=='running')return
@@ -106,7 +140,9 @@ function loop(now){
 }
 function launch(){
   if(mode==='running')return
-  ticket++
+  cancel()
+  if(pending)remember()
+  recovery()
   sound(audible)
   if(mode!=='paused') {
     flight=night(town)
@@ -130,7 +166,7 @@ function echo(){
 
 $('#launch').onclick=launch
 $('#pause').onclick=pause
-$('#reset').onclick=()=>{flight=night(town);switchMode('ready'); $('#launch').focus({preventScroll:true})}
+$('#reset').onclick=()=>{remember();flight=night(town);switchMode('ready'); $('#launch').focus({preventScroll:true})}
 $('#call').onclick=echo
 $('#sound').onclick=()=>{
   audible=!audible
@@ -162,7 +198,7 @@ window.addEventListener('keydown',e=>{
 })
 window.addEventListener('keyup',e=>held.delete(e.code))
 window.addEventListener('blur',pause)
-window.addEventListener('pagehide',snapshot)
+window.addEventListener('pagehide',()=>{pause();snapshot()})
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()})
 new ResizeObserver(()=>{if(town)paint()}).observe(canvas)
 
@@ -195,20 +231,25 @@ for(const [id,name] of [['#help','#guide'],['#change','#places'],['#privacy','#d
 function busy(value){
   for(const element of document.querySelectorAll('#places button:not([data-close]),#query'))element.disabled=value
 }
-$('#places').onclose=()=>{ticket++;busy(false); set('#status','')}
-async function choose(p,saved=null){
-  const id=++ticket
+$('#places').onclose=()=>{cancel();busy(false); set('#status','')}
+async function choose(p,saved=null,cachedOnly=false){
+  const id=cancel()
   busy(true)
+  $('#recover').disabled=true
+  const report=message=>saved?recovery(message):set('#status',message)
   try{
-    const map=await loadTown(p,(i,total)=>{if(id===ticket)set('#status',en.loading(i,total))},!!saved)
+    const map=await loadTown(p,(i,total)=>{if(id===ticket&&!cachedOnly)report(en.loading(i,total))},cachedOnly,task.signal)
     if(id!==ticket)return
-    if(!map.home){set('#status',en.noRoof);return}
+    if(!map.home){report(en.noRoof);return}
+    if(!saved)remember()
+    pending=null
+    recovery()
     setup(map,p,saved)
     $('#places').close()
   }catch{
-    if(id===ticket)set('#status',en.mapError)
+    if(id===ticket)report(cachedOnly?en.expired:en.mapError)
   }finally{
-    if(id===ticket)busy(false)
+    if(id===ticket){busy(false);$('#recover').disabled=false}
   }
 }
 function choice(el,p){
@@ -221,11 +262,11 @@ for(const p of en.spots)choice('#presets',p)
 $('#search').onsubmit=async e=>{
   e.preventDefault()
   $('#results').replaceChildren()
-  const id=++ticket
+  const id=cancel()
   set('#status',en.searching)
   busy(true)
   try{
-    const results=await search($('#query').value)
+    const results=await search($('#query').value,task.signal)
     if(id!==ticket)return
     set('#status',results.length?'':en.noResults)
     for(const p of results)choice('#results',p)
@@ -235,16 +276,24 @@ $('#search').onsubmit=async e=>{
     if(id===ticket)busy(false)
   }
 }
-$('#example').onclick=()=>{setup(sampleTown(),null);$('#places').close()}
+$('#example').onclick=()=>{remember();setup(sampleTown(),null);$('#places').close()}
 $('#clear').onclick=async()=>{
-  ticket++
-  await forget()
+  cancel()
+  $('#clear').disabled=true
+  const removed=await forget()
+  remember(removed)
   $('#results').replaceChildren()
   $('#query').value=''
   setup(sampleTown(),null)
-  set('#cleared',en.erased)
+  $('#clear').disabled=false
+  set('#cleared',removed.ok?en.erased:en.storeError)
 }
 const saved=read(stateKey,'sessionStorage')
-setup(sampleTown(),null,saved&&!saved.place?saved.flight:null)
-if(saved?.place)choose(saved.place,saved.flight)
-if('serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js').catch(()=>{})
+if(usable(saved)&&saved.place)pending=saved
+setup(sampleTown(),null,usable(saved)&&!saved.place?saved.flight:null)
+if(pending)choose(pending.place,pending.flight,true)
+else if(saved&&!usable(saved))recovery(en.damaged)
+$('#recover').onclick=()=>{if(pending)choose(pending.place,pending.flight)}
+try{
+  if('serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js').catch(()=>{})
+}catch{}

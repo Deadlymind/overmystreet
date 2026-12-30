@@ -82,6 +82,7 @@ function readParts(commands) {
     const head = commands[at++];
     const what = head & 7;
     const times = head >> 3;
+    if (![1,2,7].includes(what) || times<1 || (what!==7 && times*2>commands.length-at))throw Error('geometry');
     if (what === 7) {
       if (part) part.closed = true;
       continue;
@@ -119,6 +120,7 @@ export function readTile(bytes, wanted) {
       else if (f === 5) extent = value;
     }
     if (wanted && !wanted.includes(name)) continue;
+    if (!Number.isInteger(extent) || extent<=0) throw Error('extent');
     layers[name] = {
       extent,
       features: raw.map((feature) => {
@@ -175,7 +177,7 @@ async function address() {
   return template;
 }
 
-export async function loadTile({ x, y, z }, wanted, cachedOnly=false) {
+export async function loadTile({ x, y, z }, wanted, cachedOnly=false, signal) {
   // Keep the last map usable on reload without a fresh network request.
   let cache
   const key='/tiles/'+z+'/'+x+'/'+y
@@ -187,12 +189,16 @@ export async function loadTile({ x, y, z }, wanted, cachedOnly=false) {
       return data.length ? readTile(data,wanted) : {}
     }
   }catch{}
+  signal?.throwIfAborted()
   if(cachedOnly)throw Error('missing')
   const url=(await address()).replace('{z}',z).replace('{x}',x).replace('{y}',y)
-  const answer=await fetch(url,{signal:AbortSignal.timeout(25000)})
+  signal?.throwIfAborted()
+  if(new URL(url).origin!=='https://tiles.openfreemap.org')throw Error('map')
+  const answer=await fetch(url,{signal:signal?AbortSignal.any([signal,AbortSignal.timeout(25000)]):AbortSignal.timeout(25000)})
   if(!answer.ok && answer.status!==404)throw Error('map')
   const data=answer.status===404?new Uint8Array():new Uint8Array(await answer.arrayBuffer())
   const layers=data.length?readTile(data,wanted):{}
+  signal?.throwIfAborted()
   try{
     await cache.put(key,new Response(data,{headers:{saved:String(Date.now())}}))
     const entries=await cache.keys()

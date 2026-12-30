@@ -7,23 +7,18 @@ export const dist = (p,q)=>Math.hypot(q.x-p.x,q.z-p.z)
 export const bearing = (p,q)=>Math.atan2(q.x-p.x,p.z-q.z)
 const above = (b,x,z)=>inside(b.ring,x,z) && !b.holes.some(h=>inside(h,x,z))
 
-// Automatic lift gives an unobstructed path even through a wall of towers.
-// The near-field bound is hard. Farther out, blend in the approaching height.
+// Distance to a roof changes by at most the distance flown. Bound the slope of
+// the clearance surface in every direction, including when turning suddenly.
+// Tall buildings need more lead distance. Low buildings stay close enough to see.
 function clearance(town,f) {
-  const dx=Math.sin(f.yaw), dz=-Math.cos(f.yaw)
-  let minimum=9, desired=11+f.lift
-  for (const b of town.grid.near(f.x,f.z,40)) {
-    if (b.top+5<=minimum) continue
-    const d=above(b,f.x,f.z)?0:distanceTo(b.ring,f.x,f.z)
-    if(d<4) minimum=Math.max(minimum,b.top+3)
-    if(d>37) continue
-    const forward=(b.x-f.x)*dx+(b.z-f.z)*dz
-    const side=Math.abs((b.z-f.z)*dx-(b.x-f.x)*dz)
-    if(d<6 || forward>0 && side<6+Math.sqrt(b.area)*.65) {
-      desired=Math.max(desired,(b.top+5+f.lift)*clamp((37-d)/24,0,1))
-    }
+  const slope=1.45
+  let floor=9
+  for(const b of town.grid.near(f.x,f.z,town.lookAhead)){
+    if(b.top+3<=floor)continue
+    const distance=above(b,f.x,f.z)?0:distanceTo(b.ring,f.x,f.z)
+    floor=Math.max(floor,b.top+3-slope*Math.max(0,distance-4))
   }
-  return {minimum,desired}
+  return {minimum:floor,desired:Math.max(11,floor+2)+f.lift}
 }
 
 export function start(town,angle=0,trial=false){
@@ -50,7 +45,8 @@ export function advance(town,f,input,dt){
   f.x+=Math.sin(f.yaw)*f.speed*dt
   f.z-=Math.cos(f.yaw)*f.speed*dt
   const {minimum,desired}=clearance(town,f)
-  f.y=Math.max(minimum, f.y+(desired-f.y)*(1-Math.exp(-dt*(desired>f.y?5:1.8))))
+  const rise=(desired-f.y)*(1-Math.exp(-dt*(desired>f.y?5:1.8)))
+  f.y=Math.max(minimum, f.y+clamp(rise,-17*dt,25*dt))
   f.elapsed+=dt
   if(!f.trial && above(town.home,f.x,f.z))f.status='home'
   else if(f.elapsed>=60)f.status='dawn'

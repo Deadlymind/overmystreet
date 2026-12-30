@@ -84,7 +84,7 @@ export function buildTown(tiles, { lat, lon, number }) {
           if (ring.length < 6) continue;
           const area = areaOf(ring);
           if (area < 5) continue;
-          const known = props.render_height !== undefined && props.render_height !== 5 && props.render_height > 0;
+          const known = Number.isFinite(props.render_height) && props.render_height !== 5 && props.render_height > 0 && props.render_height <= 1000;
           last = {
             ring,
             holes: [],
@@ -173,6 +173,7 @@ export function buildTown(tiles, { lat, lon, number }) {
   // Pitched roofs are rare from Morocco to India.
   const flatCountry = lat > 8 && lat < 37.5 && lon > -18 && lon < 90;
   const grid = new Grid(24);
+  let lookAhead = 32;
   buildings.forEach((house, id) => {
     house.id = id;
     house.seed = hash(Math.round(house.x * 1.7) + Math.round(house.z * 2.3) * 0.731 + house.area * 0.013);
@@ -198,6 +199,7 @@ export function buildTown(tiles, { lat, lon, number }) {
     }
     // A very low house has low rooms: without that it would have neither a door nor a window.
     house.floor = Math.min(2.85 + hash(house.seed * 23.3) * 0.55, Math.max(2.2, house.eaves + 0.2));
+    lookAhead = Math.max(lookAhead,house.top / 1.45 + 6);
     grid.add(house, ...house.bounds);
   });
   const houseAt = (x, z) => {
@@ -282,20 +284,19 @@ export function buildTown(tiles, { lat, lon, number }) {
     return null;
   };
 
-  return { buildings, home, roads, named, greens, waters, grid, houseAt, pavedAt, greenAt, waterAt, streetOf, town: places.sort((a, b) => Math.hypot(a.x, a.z) - Math.hypot(b.x, b.z))[0]?.name ?? "" };
+  return { lookAhead, buildings, home, roads, named, greens, waters, grid, houseAt, pavedAt, greenAt, waterAt, streetOf, town: places.sort((a, b) => Math.hypot(a.x, a.z) - Math.hypot(b.x, b.z))[0]?.name ?? "" };
 }
 
-export async function loadTown(place, onStep, cachedOnly) {
+export async function loadTown(place, onStep, cachedOnly, signal) {
   const list = tilesAround(place.lat, place.lon, REACH);
   let done = 0;
   onStep?.(0, list.length);
   const tiles = await Promise.all(
     list.map(async (tile) => {
-      const layers = await loadTile(tile, LAYERS, cachedOnly);
+      const layers = await loadTile(tile, LAYERS, cachedOnly, signal);
       onStep?.(++done, list.length);
       return { tile, layers };
     }),
   );
   return buildTown(tiles, place);
 }
-
