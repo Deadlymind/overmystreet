@@ -78,8 +78,9 @@ label[for=loadFlight]:has(+input:focus-visible){outline:3px solid var(--sun)}
   html:not(:lang(en)) dialog h2{font-size:25px}
   html:not(:lang(en)) #source{font-size:13px}
 }
+/* Keep the single Cyrillic word clear of the close button even with wide fallback fonts. */
+html:is(:lang(ru),:lang(uk)) #dataHeading{font-size:clamp(16px,calc(7vw - 6.5px),27px)}
 @media(max-width:389px){
-  html:is(:lang(ru),:lang(uk)) #dataHeading{font-size:clamp(17px,5.6vw,21px)}
   html:not(:lang(en)) #pilot #call svg{display:none}
   html:not(:lang(en)) #pilot #call{max-width:calc(100% - 158px)}
   html:not(:lang(en)) #pilot #pause{padding:0 8px}

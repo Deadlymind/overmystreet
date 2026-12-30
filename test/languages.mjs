@@ -101,6 +101,13 @@ async function design(modern){
             assert.equal(await readText('#status'),words.empty)
           }
           await picture(lang,id)
+          if(id==='data'&&width===390&&['ru','uk'].includes(lang)){
+            for(const extra of [389,393,412,430,480,821]){
+              await p.setViewportSize({width:extra,height})
+              await picture(lang,id)
+            }
+            await p.setViewportSize({width,height})
+          }
           await dismiss()
         }
         if(await p.locator('#sound').getAttribute('aria-pressed')==='true')await click('sound')

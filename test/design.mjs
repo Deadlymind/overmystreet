@@ -14,11 +14,22 @@ for(const engine of [chromium,firefox,webkit]){
         const page=await ctx.newPage();
         const errors=[];
         page.on('pageerror',e=>errors.push(e.message));
-        page.on('requestfailed',r=>console.log(engine.name(),r.url(),r.failure()?.errorText));
+        // A failed worker installation may leave an empty cache and no registration.
+        // Listen on the context to include the worker's own shell requests.
+        ctx.on('requestfailed',r=>console.log(engine.name(),r.url(),r.failure()?.errorText));
+        if(engine===chromium)ctx.on('response',response=>{
+          if(response.status()>=400&&response.url()!==home+'missing?look=new'&&response.request().serviceWorker())console.log('Worker HTTP error',response.status(),response.url());
+        });
         page.on('console',m=>{if(m.type()==='error')console.log(m.text().slice(0,250));});
         await page.addInitScript(()=>{
           const original=navigator.serviceWorker.register.bind(navigator.serviceWorker);
-          navigator.serviceWorker.register=(...args)=>original(...args).catch(error=>{console.error(String(error));throw error;});
+          navigator.serviceWorker.register=(...args)=>original(...args).then(registration=>{
+            const worker=registration.installing;
+            worker?.addEventListener('statechange',()=>{
+              if(worker.state==='redundant')console.error('Worker became redundant during setup',worker.scriptURL);
+            });
+            return registration;
+          }).catch(error=>{console.error(String(error));throw error;});
         });
         page.on('request',r=>{if(r.url().startsWith('https:')&&![home,other].some(s=>r.url().startsWith(s)))errors.push(r.url());});
         await page.clock.setFixedTime(new Date('2026-12-29T22:12:14Z'));

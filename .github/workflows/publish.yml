@@ -57,6 +57,8 @@ jobs:
             if [ "$attempt" -eq 30 ]; then docker logs web; exit 1; fi
             sleep 1
           done
+          # Let Docker finish changing network interfaces before the worker installs.
+          sleep 4
           node test/design.mjs
           node test/languages.mjs
 
