@@ -40,6 +40,7 @@ jobs:
           node tools/serve.mjs &
           server=$!
           trap 'kill "$server"' EXIT
+          node test/immediate.mjs
           node test/browser.mjs
 
       - name: Prepare static files for both designs
